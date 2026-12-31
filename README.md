@@ -1,4 +1,4 @@
-<p align="right"><strong>Português</strong> · <a href="README.en.md">English</a></p>
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">🇧🇷 Português (PT-BR)</a></p>
 
 <p align="center">
   <img src="packaging/icons/hicolor/scalable/apps/zync.svg" width="96" alt="">
@@ -7,57 +7,56 @@
 <h1 align="center">Zync</h1>
 
 <p align="center">
-  <strong>Seu Google Drive como uma pasta no Linux.</strong><br>
-  Os arquivos aparecem na hora e só ocupam espaço quando você abre.
+  <strong>Your Google Drive as a folder on Linux.</strong><br>
+  Files show up right away and only take up space when you open them.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sincro8/zync/releases"><img src="https://img.shields.io/github/v/release/sincro8/zync?include_prereleases&label=vers%C3%A3o" alt="Versão"></a>
+  <a href="https://github.com/sincro8/zync/releases"><img src="https://img.shields.io/github/v/release/sincro8/zync?include_prereleases&label=release" alt="Release"></a>
   <a href="https://github.com/sincro8/zync/actions/workflows/ci.yml"><img src="https://github.com/sincro8/zync/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-blue" alt="Licença GPL-3.0 ou posterior"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL-3.0 or later"></a>
 </p>
 
 <p align="center">
-  <a href="#instalação">Instalar</a> ·
-  <a href="#cliente-oauth-do-google">Configurar</a> ·
-  <a href="#como-usar">Usar</a> ·
-  <a href="#problemas">Problemas</a> ·
-  <a href="#desenvolvimento">Desenvolver</a>
+  <a href="#installation">Install</a> ·
+  <a href="#google-oauth-client">Set up</a> ·
+  <a href="#using-zync">Use</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#development">Develop</a>
 </p>
 
-![Janela do Zync com duas contas](docs/design/slint/screenshots/accounts-dark.png)
+![The Zync window with two accounts](docs/design/slint/screenshots/accounts-en-light.png)
 
 > [!WARNING]
-> O Zync está em **alpha**. Ele escreve no seu Drive de verdade: comece com uma conta de teste ou tenha outra cópia dos arquivos importantes.
+> Zync is in **alpha**. It writes to your real Drive: start with a test account, or keep another copy of important files.
 
-## O que ele faz
+## What it does
 
-- **Arquivos sob demanda:** o Drive inteiro aparece em `~/Google Drive/<sua conta>`, e o conteúdo só baixa quando você abre.
-- **Edição direta:** salve em qualquer programa, e o arquivo sobe sozinho. Sem rede, a alteração espera na fila.
-- **Pastas offline:** as que você marcar ficam inteiras no disco.
-- **Várias contas**, com Meu Drive, drives compartilhados e itens compartilhados com você (estes, somente leitura).
-- **Google Docs:** abrem no navegador ou aparecem como arquivos do Office, somente leitura.
-- **Feito para o desktop:** ícone na bandeja, janela de preferências, notificações e linha de comando.
+- **On-demand files:** your whole Drive appears in `~/Google Drive/<your account>`, and content is downloaded only when you open it.
+- **Direct editing:** save from any program and the file uploads by itself. Without a network, the change waits in a queue.
+- **Offline folders:** the ones you choose are kept in full on disk.
+- **Several accounts**, with My Drive, shared drives and items shared with you (the latter are read-only).
+- **Google Docs:** open in the browser, or appear as read-only Office files.
+- **Made for the desktop:** tray icon, preferences window, notifications and a command line.
+- **Three languages:** English, Spanish and Brazilian Portuguese.
 
-| Atividade | Pastas offline |
-|---|---|
-| ![Tela Atividade](docs/design/slint/screenshots/activity-dark.png) | ![Tela Offline](docs/design/slint/screenshots/offline-dark.png) |
+![The Activity screen](docs/design/slint/screenshots/activity-en-dark.png)
 
-## Instalação
+## Installation
 
-Você precisa de Linux com systemd e sessão gráfica, FUSE 3 (`fuse3`) e, de preferência, um cofre de senhas (KWallet ou GNOME Keyring). O Zync é desenvolvido e testado no Fedora com KDE Plasma em Wayland; em outros ambientes, ainda não foi testado.
+You need Linux with systemd and a graphical session, FUSE 3 (`fuse3`) and, preferably, a password vault (KWallet or GNOME Keyring). Zync is developed and tested on Fedora with KDE Plasma on Wayland; it has not been tested on other setups yet.
 
-### Fedora 44 ou mais novo (x86_64)
+### Fedora 44 or later (x86_64)
 
-Baixe o `.rpm` da [página de versões](https://github.com/sincro8/zync/releases) e, na pasta do download, rode:
+Download the `.rpm` from the [releases page](https://github.com/sincro8/zync/releases) and, in the download folder, run:
 
 ```bash
 sudo dnf install ./zync-*.rpm
 ```
 
-### Outras distribuições: a partir do código
+### Other distributions: from source
 
-Com o Rust 1.99 ou mais novo, um compilador C/C++, `cmake` e Python 3:
+With Rust 1.99 or later, a C/C++ compiler, `cmake` and Python 3:
 
 ```bash
 git clone https://github.com/sincro8/zync.git
@@ -65,16 +64,16 @@ cd zync
 scripts/install.sh
 ```
 
-O script compila e instala só para o seu usuário, em `~/.local`, sem pedir root.
+The script builds Zync and installs it for your user only, in `~/.local`, without asking for root. Its messages are in Portuguese.
 
-## Cliente OAuth do Google
+## Google OAuth client
 
-O Zync ainda não tem um cadastro próprio aprovado pelo Google, então cada pessoa cria o seu, de graça, **uma única vez**:
+Zync does not have its own Google-approved registration yet, so each person creates one, free of charge, **only once**:
 
-1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Drive API**.
-2. Configure a tela de consentimento como **Externo** e inclua o seu e-mail em **Usuários de teste**.
-3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo **App para computador**.
-4. Salve os dois valores em `~/.config/zync/config.toml`:
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
+2. Set up the consent screen as **External** and add your e-mail under **Test users**.
+3. Under **Credentials**, create an **OAuth client ID** of type **Desktop app**.
+4. Save both values in `~/.config/zync/config.toml`:
 
    ```toml
    [oauth]
@@ -82,83 +81,81 @@ O Zync ainda não tem um cadastro próprio aprovado pelo Google, então cada pes
    client_secret = "GOCSPX-..."
    ```
 
-O passo a passo completo está em [docs/06-google-oauth.md](docs/06-google-oauth.md). Enquanto o seu projeto estiver em "Testing", o Google pede um novo login a cada 7 dias; o guia explica como evitar isso.
+While your Google project is in "Testing", Google asks you to sign in again every 7 days. For personal use, you can publish the project without verification and accept the "unverified app" warning when signing in. The [full guide](docs/06-google-oauth.md) is in Portuguese.
 
-## Como usar
+## Using Zync
 
-### Entrar pela primeira vez
+### Signing in for the first time
 
-1. Abra o **Zync** no menu de aplicativos.
-2. Clique em **Entrar com o Google** e autorize no navegador, deixando **marcada** a permissão do Google Drive. O Zync nunca vê a sua senha.
-3. Escolha a pasta e como os Google Docs devem aparecer.
-4. Abra `~/Google Drive/<sua conta>` no gerenciador de arquivos.
+1. Open **Zync** from the application menu.
+2. Click **Sign in with Google** and authorize it in the browser, keeping the Google Drive permission **checked**. Zync never sees your password.
+3. Choose the folder and how Google Docs should appear.
+4. Open `~/Google Drive/<your account>` in your file manager.
 
-Dentro dela, `My Drive` é o Meu Drive, `Shared drives` são os drives compartilhados e `Shared with me` é o que compartilharam com você.
+### Common tasks
 
-### Tarefas comuns
-
-| Quero… | Como fazer |
+| I want to… | How |
 |---|---|
-| Usar uma pasta sem internet | **Offline › Adicionar pasta…** e marque a pasta |
-| Limitar o espaço em disco | **Preferências**, limite do cache (10 GB por padrão). As pastas offline não são removidas |
-| Ver o que está subindo ou baixando | **Atividade** |
-| Pausar a sincronização | **Contas › Pausar**, ou o menu do ícone na bandeja. A pasta continua acessível |
-| Adicionar outra conta | **Contas › Adicionar conta** |
-| Abrir Docs no LibreOffice | Escolha **Exportar Office** para os Google Docs em **Preferências** |
-| Recuperar algo que apaguei | Está na lixeira do Drive, a não ser que você tenha escolhido a exclusão definitiva |
+| Use a folder without internet | **Offline › Add folder…** and check the folder |
+| Limit disk usage | **Preferences › Cache limit** (10 GB by default). Offline folders are not removed |
+| See what is uploading or downloading | **Activity** |
+| Pause syncing | **Accounts › Pause**, or the tray icon menu. The folder stays accessible |
+| Add another account | **Accounts › Add account** |
+| Open Docs in LibreOffice | Choose **Export to Office** for Google Docs in **Preferences** |
+| Recover something I deleted | It is in the Drive trash, unless you chose permanent deletion |
 
-**Se o mesmo arquivo mudar em dois lugares**, nada é sobrescrito: a sua versão sobe ao lado, como `nome (conflicted copy AAAA-MM-DD).ext`, e o Zync avisa.
+**If the same file changes in two places**, nothing is overwritten: your version is uploaded next to it as `name (conflicted copy YYYY-MM-DD).ext`, and Zync tells you.
 
-### Linha de comando
+### Command line
 
 ```bash
-zync login                                        # entra com uma conta
-zync status                                       # estado das contas e transferências
-zync pin voce@gmail.com "My Drive/Projetos"       # deixa a pasta offline
-zync unpin voce@gmail.com "My Drive/Projetos"     # deixa de manter offline
-zync pause voce@gmail.com                         # pausa (resume retoma)
-zync cache clear voce@gmail.com                   # libera espaço; as pastas offline ficam
-zync config get                                   # mostra as preferências
-zync config set cache_limit_gib 20                # muda uma delas
-zync logout voce@gmail.com                        # remove a conta deste computador
+zync login                                      # sign in with an account
+zync status                                     # account states and transfers
+zync pin you@gmail.com "My Drive/Projects"      # keep a folder offline
+zync unpin you@gmail.com "My Drive/Projects"    # stop keeping it offline
+zync pause you@gmail.com                        # pause (resume undoes it)
+zync cache clear you@gmail.com                  # free space; offline folders stay
+zync config get                                 # show the preferences
+zync config set cache_limit_gib 20              # change one of them
+zync logout you@gmail.com                       # remove the account from this computer
 ```
 
-`zync --help` mostra todos os comandos.
+`zync --help` lists every command.
 
-## Problemas
+## Troubleshooting
 
-| Sintoma | O que fazer |
+| Symptom | What to do |
 |---|---|
-| A janela mostra "zyncd parado" | `systemctl --user restart zync`. Se continuar, veja `journalctl --user -u zync` |
-| A conta pede para reautenticar | Menu ⋯ da conta › **Reautenticar** |
-| A pasta travou depois de uma queda | `fusermount3 -u "$HOME/Google Drive/<sua conta>"` e depois `systemctl --user restart zync` |
-| Um arquivo não abre sem rede | Só abrem os que já estão no cache ou em pastas offline |
+| The window shows "zyncd stopped" | `systemctl --user restart zync`. If it persists, check `journalctl --user -u zync` |
+| The account asks to reconnect | Account ⋯ menu › **Reconnect** |
+| The folder is stuck after a crash | `fusermount3 -u "$HOME/Google Drive/<your account>"`, then `systemctl --user restart zync` |
+| A file does not open without a network | Only files already in the cache or in offline folders open |
 
-Para relatar um erro, abra uma [issue](https://github.com/sincro8/zync/issues). **Preferências › Sobre › Reportar problema** gera um relatório com versões e logs. Leia-o antes de publicar: ele não inclui e-mails, mas os logs podem conter outros dados seus.
+To report a bug, open an [issue](https://github.com/sincro8/zync/issues), in English or Portuguese. **Preferences › About › Report a problem** creates a report with versions and logs. Read it before posting: it leaves e-mails out, but the logs may contain other data of yours.
 
-## Desinstalar
+## Uninstalling
 
 - **RPM:** `sudo dnf remove zync`.
-- **Pelo código:** `scripts/uninstall.sh`. Com `--purge`, apaga também a configuração, o cache, os tokens e as alterações que ainda não subiram.
+- **From source:** `scripts/uninstall.sh`. With `--purge`, it also deletes the configuration, the cache, the tokens and any changes not uploaded yet.
 
-## Desenvolvimento
+## Development
 
-O Zync é escrito em Rust: `zyncd` monta a pasta (FUSE) e sincroniza; a janela (Slint) e o comando `zync` conversam com ele por D-Bus.
+Zync is written in Rust: `zyncd` mounts the folder (FUSE) and syncs; the window (Slint) and the `zync` command talk to it over D-Bus.
 
 ```bash
 cargo build --workspace
-scripts/check.sh        # formatação, lint, traduções e testes
-scripts/rpm.sh          # gera o RPM
+scripts/check.sh        # formatting, lint, translations and tests
+scripts/rpm.sh          # builds the RPM
 ```
 
-Comece por [docs/](docs/README.md), que traz a arquitetura, as convenções e as decisões do projeto. O [AGENTS.md](AGENTS.md) reúne as regras para colaboradores e agentes de IA.
+The technical documentation, in [docs/](docs/README.md), is in Portuguese.
 
-## Licença
+## License
 
-Criado por **Thiago Braga Marins Araujo**. Copyright © 2026 Sincro8.
+Created by **Thiago Braga Marins Araujo**. Copyright © 2026 Sincro8.
 
-O Zync é software livre: você pode redistribuí-lo e modificá-lo sob os termos da GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior, publicada pela Free Software Foundation (`GPL-3.0-or-later`). Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**. O texto completo está em [`LICENSE`](LICENSE).
+Zync is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation (`GPL-3.0-or-later`). It is distributed in the hope that it will be useful, but **without any warranty**. See [`LICENSE`](LICENSE) for the full text.
 
-A licença cobre o código, não as marcas: os nomes e logotipos Zync e Sincro8 não são licenciados por ela. Se distribuir uma versão modificada, use outro nome e outro logotipo. Google Drive é marca do Google LLC; o Zync não é afiliado ao Google nem endossado por ele.
+The license covers the code, not the trademarks: the Zync and Sincro8 names and logos are not licensed under it. If you distribute a modified version, use another name and logo. Google Drive is a trademark of Google LLC; Zync is not affiliated with or endorsed by Google.
 
-Os componentes de terceiros e as suas licenças estão em `THIRD-PARTY-LICENSES.txt`, gerado por `scripts/licenses.py` e instalado junto, também acessível em Preferências › Sobre › **Licenças de terceiros**. A interface usa o [Slint](https://slint.dev) sob a GPL-3.0.
+Third-party components and their licenses are listed in `THIRD-PARTY-LICENSES.txt`, generated by `scripts/licenses.py`, installed with Zync and available under Preferences › About › **Third-party licenses**. The interface uses [Slint](https://slint.dev) under the GPL-3.0.

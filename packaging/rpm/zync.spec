@@ -87,7 +87,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/zync-open.desktop
 
 %files
 %license LICENSE AUTHORS THIRD-PARTY-LICENSES.txt
-%doc README.md CHANGELOG.md
+%doc README.md README.pt-BR.md CHANGELOG.md
 %{_bindir}/zyncd
 %{_bindir}/zync
 %{_bindir}/zync-tray
