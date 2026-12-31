@@ -25,7 +25,7 @@
   <a href="#development">Develop</a>
 </p>
 
-![The Zync window with two accounts](docs/design/slint/screenshots/accounts-en-light.png)
+![The Zync window with two accounts](docs/design/slint/screenshots/home-en-light.png)
 
 > [!WARNING]
 > Zync is in **alpha**. It writes to your real Drive: start with a test account, or keep another copy of important files.
@@ -91,7 +91,7 @@ While the Google app is in "Testing", **every sign-in expires after 7 days**. To
 1. In the Google Cloud Console, open [Google Auth Platform › Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. The status must change to **In production**.
 2. If the button is disabled, fill in the **Branding** page first. The home page, privacy policy and terms can be links from your own repository or site. Leave the logo empty, since it may require verification.
 3. You can ignore the "needs verification" notices.
-4. In Zync, choose **Accounts › ⋯ › Reconnect**. This is needed even if the account looks connected, because the current sign-in was made in testing mode.
+4. In Zync, choose **Home › the account ⋯ menu › Reconnect**. This is needed even if the account looks connected, because the current sign-in was made in testing mode.
 
 When signing in, Google warns that it has not verified the app. Since the app is yours, click **Advanced** and continue.
 
@@ -110,11 +110,11 @@ The [full guide](docs/06-google-oauth.md) is in Portuguese.
 
 | I want to… | How |
 |---|---|
-| Use a folder without internet | **Offline › Add folder…** and check the folder |
-| Limit disk usage | **Preferences › Cache limit** (10 GB by default). Offline folders are not removed |
+| Use a folder without internet | **Offline › Choose folders** and check the folder |
+| Limit disk usage | **Preferences › Space for opened files** (10 GB by default). Offline folders are not removed |
 | See what is uploading or downloading | **Activity** |
-| Pause syncing | **Accounts › Pause**, or the tray icon menu. The folder stays accessible |
-| Add another account | **Accounts › Add account** |
+| Pause syncing | **Home › Pause**, or the tray icon menu. The folder stays accessible |
+| Add another account | **Home › Accounts › Add** |
 | Open Docs in LibreOffice | Choose **Export to Office** for Google Docs in **Preferences** |
 | Recover something I deleted | It is in the Drive trash, unless you chose permanent deletion |
 
@@ -140,8 +140,8 @@ zync logout you@gmail.com                       # remove the account from this c
 
 | Symptom | What to do |
 |---|---|
-| The window shows "zyncd stopped" | `systemctl --user restart zync`. If it persists, check `journalctl --user -u zync` |
-| The account asks to reconnect | Click **Reconnect**. If it happens every week, see [Avoid signing in every week](#avoid-signing-in-every-week) |
+| The window shows "Zync is stopped" | `systemctl --user restart zync`. If it persists, check `journalctl --user -u zync` |
+| The account asks to reconnect | Click **Sign in with Google** in Home. If it happens every week, see [Avoid signing in every week](#avoid-signing-in-every-week) |
 | "Google Drive access was not granted" when signing in | Sign in again and check the Google Drive box on Google's page |
 | The folder is stuck after a crash | `fusermount3 -u "$HOME/Google Drive/<your account>"`, then `systemctl --user restart zync` |
 | A file does not open without a network | Only files already in the cache or in offline folders open |

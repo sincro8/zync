@@ -11,6 +11,7 @@ export struct AccountItem {
     error-code: string,
     quota-used: string,
     quota-total: string,
+    quota-free: string,
     quota-ratio: float,
     quota-known: bool,
     near-full: bool,
@@ -23,19 +24,31 @@ export struct AccountItem {
 export struct TransferItem {
     email: string,
     name: string,
-    path: string,
+    /// pdf, doc, sheet, image, folder, other (the color of the tile) and its short text.
+    kind: string,
+    tag: string,
+    /// "Meu Drive › Projetos"
+    place: string,
     up: bool,
     ratio: float,
     percent: string,
-    size: string,
-    speed: string,
+    /// Time left ("5 s"); empty while unknown.
+    left: string,
+    /// "29,9 MB de 48,2 MB"
+    progress: string,
     paused: bool,
 }
 
 export struct ActivityItem {
+    /// The heading of the day, on its first item only.
+    day: string,
     time: string,
     name: string,
-    path: string,
+    kind: string,
+    tag: string,
+    /// Folder from the account folder, to open it; and the same for reading.
+    parent: string,
+    place: string,
     /// uploaded, downloaded, moved, restored, trashed, deleted, folder_created, conflict
     action: string,
     /// ok, warning, error
@@ -46,6 +59,8 @@ export struct ActivityItem {
 export struct PinItem {
     email: string,
     path: string,
+    name: string,
+    place: string,
     size: string,
     ready: bool,
     ratio: float,
@@ -76,7 +91,7 @@ export struct ToastItem {
 }
 
 export global App {
-    in-out property <string> route: "accounts";
+    in-out property <string> route: "home";
     in property <string> version: "v0.1";
     in property <bool> daemon-running: true;
     /// idle, syncing, paused (rail badge).
@@ -95,13 +110,29 @@ export global App {
     in-out property <string> login-state: "idle";
     in property <string> login-countdown: "4:59";
     in property <string> login-error: "";
-    in-out property <bool> art-paused: false;
 
     // ---- onboarding
     in property <AccountItem> onboarding-account;
     in-out property <string> onboarding-mount;
     in-out property <int> onboarding-docs: 0;
     in-out property <bool> onboarding-autostart: true;
+
+    // ---- the hero of Início
+    /// ok, sync, paused, offline, reauth, error, down, none
+    in property <string> hero-state: "ok";
+    /// The account a reauth or error is about, and its error code.
+    in property <string> hero-email;
+    in property <string> hero-code;
+    /// "há 2 min"; empty before the first check.
+    in property <string> last-check;
+    /// The first transfers of all accounts, how many there are, and the latest activity.
+    in property <[TransferItem]> now;
+    in property <int> now-total: 0;
+    in property <[ActivityItem]> latest;
+    in property <int> offline-cells: 0;
+    in property <int> recent-cells: 0;
+    in property <string> disk-total;
+    in property <string> cloud-only;
 
     // ---- data from the daemon
     in property <[AccountItem]> accounts;
@@ -115,8 +146,7 @@ export global App {
     in property <float> offline-ratio;
     in property <string> cache-used;
     in property <string> cache-limit;
-    in property <float> cache-ratio;
-    in property <bool> cache-over: false;
+    in property <float> recent-ratio;
 
     // ---- activity filter: 0 all, then the accounts in order ("Todas" and short e-mails)
     in-out property <int> activity-filter: 0;
@@ -157,7 +187,9 @@ export global App {
     callback copy-link();
     callback choose-mount();
     callback finish-onboarding();
+    /// Empty: the folder that holds every account.
     callback open-folder(string);
+    callback open-parent(string, string);
     callback set-paused(string, bool);
     callback reauth(string);
     callback clear-account-cache(string);
@@ -190,27 +222,8 @@ export global App {
     callback toast-action(int);
 
     // ---- labels for codes
-    public pure function state-label(state: string) -> string {
-        if state == "idle" { return @tr("Sincronizado"); }
-        if state == "syncing" { return @tr("Sincronizando"); }
-        if state == "paused" { return @tr("Pausado"); }
-        if state == "offline" { return @tr("Offline"); }
-        if state == "needs_reauth" { return @tr("Reautenticar"); }
-        @tr("Erro")
-    }
-
-    public pure function state-tone(state: string) -> string {
-        if state == "idle" { return "success"; }
-        if state == "syncing" { return "info"; }
-        if state == "offline" { return "warning"; }
-        if state == "error" || state == "needs_reauth" { return "danger"; }
-        "neutral"
-    }
-
-    /// The explanation under an account card (offline, error, sign-in expired).
+    /// What went wrong, for the hero and the account rows.
     public pure function state-note(state: string, code: string) -> string {
-        if state == "offline" { return @tr("Sem conexão. As alterações ficam na fila e sobem quando a rede voltar."); }
-        if state == "needs_reauth" { return @tr("O acesso expirou. Entre de novo para retomar a sincronização."); }
         if state == "error" {
             if code == "quota_exceeded" { return @tr("O armazenamento do Google Drive está cheio: as alterações esperam na fila."); }
             if code == "permission_denied" { return @tr("O Drive recusou uma alteração por falta de permissão."); }
@@ -233,11 +246,18 @@ export global App {
         action
     }
 
-    public pure function action-tone(action: string, state: string) -> string {
-        if state == "error" { return "danger"; }
-        if action == "conflict" || state == "warning" { return "warning"; }
-        if action == "trashed" || action == "deleted" { return "neutral"; }
-        "success"
+    /// What happened to a file, as a sentence.
+    public pure function action-text(action: string, state: string, place: string) -> string {
+        if state == "error" { return @tr("Não deu certo: {0}", action-label(action)); }
+        if action == "conflict" { return @tr("Mudou em dois lugares. Guardamos as duas versões."); }
+        if action == "trashed" { return @tr("Foi para a lixeira do Drive"); }
+        if place == "" { return action-label(action); }
+        if action == "uploaded" { return @tr("Enviado para {0}", place); }
+        if action == "downloaded" { return @tr("Baixado de {0}", place); }
+        if action == "moved" { return @tr("Movido para {0}", place); }
+        if action == "restored" { return @tr("Restaurado em {0}", place); }
+        if action == "folder_created" { return @tr("Pasta criada em {0}", place); }
+        action-label(action)
     }
 
     public pure function docs-label(mode: string) -> string {

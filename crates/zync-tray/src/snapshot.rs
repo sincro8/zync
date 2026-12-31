@@ -1,6 +1,5 @@
-//! `--snapshot <dir>`: captures the window with the demo data in each screen, theme and
-//! language of the prototype screenshots (`docs/design/v1/screenshots/`), under the same
-//! names, for comparing side by side. `--capture <dir>`: the main screens with the live data
+//! `--snapshot <dir>`: captures the window with the demo data in each screen, state, theme and
+//! language (`docs/design/slint/screenshots/`), to compare with the mockup (`docs/design/v2/`). `--capture <dir>`: the main screens with the live data
 //! of the daemon, in the user's theme and language (for checking; they hold real names).
 
 use std::path::{Path, PathBuf};
@@ -31,6 +30,8 @@ enum Extra {
     RemoveDialog,
     PinsDialog,
     AboutAtEnd,
+    /// Every account in this state, nothing moving.
+    State(&'static str),
 }
 
 const fn scene(name: &'static str, route: &'static str, dark: bool, lang: &'static str) -> Scene {
@@ -56,13 +57,33 @@ const SCENES: &[Scene] = &[
         extra: Extra::Onboarding,
         ..scene("onboarding-dark", "onboarding", true, "pt-BR")
     },
-    scene("accounts-dark", "accounts", true, "pt-BR"),
-    scene("accounts-light", "accounts", false, "pt-BR"),
-    scene("accounts-en-light", "accounts", false, "en"),
-    scene("accounts-es-light", "accounts", false, "es"),
+    scene("home-dark", "home", true, "pt-BR"),
+    scene("home-light", "home", false, "pt-BR"),
+    scene("home-en-light", "home", false, "en"),
+    scene("home-es-light", "home", false, "es"),
     Scene {
         extra: Extra::RemoveDialog,
-        ..scene("accounts-remove-dialog-dark", "accounts", true, "pt-BR")
+        ..scene("home-remove-dialog-dark", "home", true, "pt-BR")
+    },
+    Scene {
+        extra: Extra::State("idle"),
+        ..scene("home-ok-dark", "home", true, "pt-BR")
+    },
+    Scene {
+        extra: Extra::State("paused"),
+        ..scene("home-paused-dark", "home", true, "pt-BR")
+    },
+    Scene {
+        extra: Extra::State("offline"),
+        ..scene("home-offline-dark", "home", true, "pt-BR")
+    },
+    Scene {
+        extra: Extra::State("needs_reauth"),
+        ..scene("home-reauth-dark", "home", true, "pt-BR")
+    },
+    Scene {
+        extra: Extra::State("needs_reauth"),
+        ..scene("home-reauth-es-light", "home", false, "es")
     },
     scene("activity-dark", "activity", true, "pt-BR"),
     scene("activity-light", "activity", false, "pt-BR"),
@@ -99,7 +120,7 @@ pub fn run(controller: &Rc<Controller>, dir: PathBuf, only: Option<String>) {
         controller
             .window
             .window()
-            .set_size(slint::LogicalSize::new(960.0, height));
+            .set_size(slint::LogicalSize::new(1000.0, height));
     }
     controller.show("");
     let scenes: Vec<usize> = (0..SCENES.len())
@@ -138,7 +159,7 @@ fn step(
     });
 }
 
-const LIVE_ROUTES: [&str; 4] = ["accounts", "activity", "offline", "settings"];
+const LIVE_ROUTES: [&str; 4] = ["home", "activity", "offline", "settings"];
 /// The first poll of the daemon arrives within a second or two.
 const FIRST_DATA: Duration = Duration::from_secs(3);
 
@@ -185,6 +206,7 @@ fn set_up(c: &Controller, scene: &Scene) {
     c.navigate(scene.route);
     match scene.extra {
         Extra::None | Extra::AboutAtEnd => {}
+        Extra::State(state) => c.demo_state(state),
         Extra::Waiting => c.login_started(""),
         Extra::Onboarding => c.start_onboarding(demo::PRIMARY),
         Extra::RemoveDialog => {

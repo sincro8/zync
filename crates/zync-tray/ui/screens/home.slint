@@ -1,0 +1,322 @@
+// #home — Início: how the sync is going, how much of the Drive is on this computer, what is
+// moving now and the accounts (docs/design/v2).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { AccountItem, App } from "../state.slint";
+import { Avatar, BodySm, Icon } from "../components/basics.slint";
+import { Button, IconButton, TextLink } from "../components/controls.slint";
+import { Divider, EmptyState, MenuBox, MenuItem } from "../components/containers.slint";
+import { CellGrid, Hero, HeroButton, Key } from "../components/hero.slint";
+import { FileRow, ListRow, Ring, SectionHead } from "../components/rows.slint";
+
+component HeroPanel {
+    property <string> state: App.hero-state;
+    property <string> title: state == "sync" ? (App.now-total > 0
+                ? @tr("Sincronizando {n} arquivo" | "Sincronizando {n} arquivos" % App.now-total)
+                : @tr("Sincronizando"))
+        : state == "paused" ? @tr("Sincronização pausada")
+        : state == "offline" ? @tr("Você está sem internet")
+        : state == "reauth" ? @tr("Entre de novo")
+        : state == "error" ? @tr("Algo não deu certo")
+        : state == "down" ? @tr("O Zync está parado")
+        : @tr("Tudo em dia");
+    property <string> waiting: App.queue-length > 0
+        ? " " + @tr("{n} alteração aguarda na fila." | "{n} alterações aguardam na fila." % App.queue-length) : "";
+    property <string> subtitle: state == "sync" ? @tr("Você pode continuar trabalhando.") + waiting
+        : state == "paused" ? @tr("Seus arquivos continuam acessíveis.") + waiting
+        : state == "offline" ? @tr("O que está neste computador continua abrindo.") + waiting
+        : state == "reauth" ? @tr("O acesso de {0} venceu. Nada foi perdido.", App.hero-email)
+        : state == "error" ? App.state-note("error", App.hero-code)
+        : state == "down" ? App.state-note("error", "daemon_down")
+        : App.last-check != "" ? @tr("Última verificação: {0}", App.last-check) : "";
+    accessible-role: groupbox;
+    accessible-label: title + ". " + subtitle;
+    Rectangle {
+        background: Hero.bg;
+        animate background { duration: Theme.duration-slow; }
+    }
+    VerticalLayout {
+        padding-left: 28px;
+        padding-right: 28px;
+        padding-top: 28px;
+        padding-bottom: 22px;
+        HorizontalLayout {
+            spacing: 20px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: start;
+                spacing: 6px;
+                Text {
+                    text: title;
+                    color: Theme.hero-ink;
+                    font-family: Theme.font-sans;
+                    font-size: Theme.type-display-size;
+                    font-weight: 600;
+                    letter-spacing: -0.7px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: subtitle;
+                    color: Hero.soft;
+                    font-family: Theme.font-sans;
+                    font-size: 15px;
+                    wrap: word-wrap;
+                }
+            }
+            VerticalLayout {
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 8px;
+                    if state == "reauth": HeroButton {
+                        primary: true;
+                        icon: Icons.key;
+                        text: @tr("Entrar com o Google");
+                        clicked => { App.reauth(App.hero-email); }
+                    }
+                    if state == "ok" || state == "sync" || state == "paused": HeroButton {
+                        icon: state == "paused" ? Icons.play : Icons.pause;
+                        text: state == "paused" ? @tr("Retomar") : @tr("Pausar");
+                        clicked => { App.pause-all(state != "paused"); }
+                    }
+                    if state != "down": HeroButton {
+                        primary: state != "reauth";
+                        icon: Icons.folder-open;
+                        text: @tr("Abrir pasta");
+                        clicked => { App.open-folder(""); }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            height: 22px;
+        }
+        CellGrid {
+            offline: App.offline-cells;
+            recent: App.recent-cells;
+            arriving: state == "sync" ? min(3, App.now-total) : 0;
+            label: @tr("{0} do seu Drive estão neste computador", App.disk-total);
+        }
+        Rectangle {
+            height: 12px;
+        }
+        HorizontalLayout {
+            spacing: 20px;
+            Key {
+                swatch: Hero.pin;
+                text-color: Hero.soft;
+                value-color: Theme.hero-ink;
+                value: App.offline-total;
+                text: @tr("sempre offline");
+            }
+            Key {
+                swatch: Hero.recent;
+                text-color: Hero.soft;
+                value-color: Theme.hero-ink;
+                value: App.cache-used;
+                text: @tr("abertos há pouco");
+            }
+            Key {
+                horizontal-stretch: 1;
+                swatch: Theme.hero-cell;
+                text-color: Hero.soft;
+                value-color: Theme.hero-ink;
+                value: App.cloud-only;
+                text: @tr("só no Drive, sem ocupar o disco");
+            }
+        }
+    }
+}
+
+component AccountRow {
+    in property <AccountItem> account;
+    property <string> state: account.state;
+    height: state == "needs_reauth" ? 80px : 56px;
+    ListRow {
+        y: 0;
+        width: parent.width;
+        title: account.email;
+        subtitle: state == "needs_reauth" ? @tr("Login vencido")
+            : state == "error" ? App.state-note(state, account.error-code)
+            : state == "paused" ? @tr("Pausada")
+            : account.error-code == "quota_exceeded" || account.near-full
+                ? @tr("Quase cheia: {0} livres de {1}", account.quota-free, account.quota-total)
+            : account.quota-known ? @tr("{0} livres de {1}", account.quota-free, account.quota-total)
+            : @tr("{0} usados", account.quota-used);
+        subtitle-color: state == "needs_reauth" || state == "error" ? Theme.danger-text
+            : account.near-full && state != "paused" ? Theme.warning-text : Theme.text-tertiary;
+        IconButton {
+            size: "sm";
+            icon: Icons.more;
+            tooltip: @tr("Mais ações para {0}", account.email);
+            y: (parent.height - self.height) / 2;
+            clicked => { menu.show(); }
+        }
+    }
+    Avatar {
+        x: 0;
+        y: 10px;
+        size: 36px;
+        initials: account.initials;
+    }
+    if state == "needs_reauth": TextLink {
+        x: 48px;
+        y: 56px;
+        text: @tr("Expira toda semana?");
+        clicked => { App.explain-expiry(); }
+    }
+    menu := PopupWindow {
+        x: root.width - 250px;
+        y: 48px;
+        width: 250px;
+        MenuBox {
+            VerticalLayout {
+                padding: 4px;
+                MenuItem {
+                    icon: Icons.folder-open;
+                    text: @tr("Abrir pasta");
+                    clicked => { App.open-folder(account.email); }
+                }
+                MenuItem {
+                    icon: state == "paused" ? Icons.play : Icons.pause;
+                    text: state == "paused" ? @tr("Retomar") : @tr("Pausar");
+                    clicked => { App.set-paused(account.email, state != "paused"); }
+                }
+                MenuItem {
+                    icon: Icons.key;
+                    text: @tr("Reautenticar");
+                    clicked => { App.reauth(account.email); }
+                }
+                MenuItem {
+                    icon: Icons.file-text;
+                    text: @tr("Google Docs: usar {0}", App.docs-label(account.docs-mode == "export" ? "shortcut" : "export"));
+                    clicked => { App.switch-docs(account.email); }
+                }
+                MenuItem {
+                    icon: Icons.eraser;
+                    text: @tr("Limpar cache");
+                    clicked => { App.clear-account-cache(account.email); }
+                }
+                Rectangle {
+                    height: 9px;
+                    Divider {
+                        x: 6px;
+                        width: parent.width - 12px;
+                    }
+                }
+                MenuItem {
+                    icon: Icons.user-minus;
+                    text: @tr("Remover…");
+                    danger: true;
+                    clicked => {
+                        App.dialog-email = account.email;
+                        App.dialog-cache = account.cache;
+                        App.dialog = "remove";
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component HomeScreen {
+    property <length> column: (root.width - 2 * 28px - 36px) / 2;
+    if App.hero-state == "none": EmptyState {
+        icon: Icons.cloud;
+        title: @tr("Nenhuma conta conectada");
+        text: @tr("Conecte uma conta Google para montar o Drive como pasta.");
+        Button {
+            kind: "primary";
+            google: true;
+            text: @tr("Entrar com o Google");
+            clicked => { App.navigate("login"); }
+        }
+    }
+    if App.hero-state != "none": ScrollView {
+        VerticalLayout {
+            alignment: start;
+            HeroPanel { }
+            HorizontalLayout {
+                padding-left: 28px;
+                padding-right: 28px;
+                padding-top: 20px;
+                padding-bottom: 24px;
+                spacing: 36px;
+                VerticalLayout {
+                    width: column;
+                    alignment: start;
+                    spacing: 4px;
+                    SectionHead {
+                        title: App.now-total > 0 ? @tr("Agora") : @tr("Recentes");
+                        Button {
+                            kind: "link";
+                            size: "sm";
+                            text: @tr("Ver tudo");
+                            y: (parent.height - self.height) / 2;
+                            clicked => { App.navigate("activity"); }
+                        }
+                    }
+                    for item in App.now: FileRow {
+                        kind: item.kind;
+                        tag: item.tag;
+                        title: item.name;
+                        subtitle: item.paused ? @tr("Pausado")
+                            : (item.up ? @tr("Enviando") : @tr("Baixando")) + " · "
+                                + (item.left != "" ? @tr("faltam {0}", item.left) : item.percent);
+                        Ring {
+                            y: (parent.height - self.height) / 2;
+                            ratio: item.ratio;
+                            muted: item.paused;
+                            label: item.name;
+                        }
+                    }
+                    if App.now-total == 0: VerticalLayout {
+                        spacing: 4px;
+                        for item in App.latest: FileRow {
+                            kind: item.kind;
+                            tag: item.tag;
+                            title: item.name;
+                            subtitle: App.action-label(item.action);
+                            subtitle-color: item.state == "error" ? Theme.danger-text
+                                : item.state == "warning" ? Theme.warning-text : Theme.text-tertiary;
+                            side: item.time;
+                        }
+                        if App.latest.length == 0: HorizontalLayout {
+                            padding-top: 12px;
+                            spacing: 10px;
+                            alignment: start;
+                            Icon {
+                                source: Icons.check-circle;
+                                tint: Theme.text-tertiary;
+                            }
+                            BodySm {
+                                text: @tr("Nada recente.");
+                                color: Theme.text-tertiary;
+                            }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    width: column;
+                    alignment: start;
+                    spacing: 4px;
+                    SectionHead {
+                        title: @tr("Contas");
+                        Button {
+                            kind: "link";
+                            size: "sm";
+                            icon: Icons.plus;
+                            text: @tr("Adicionar");
+                            y: (parent.height - self.height) / 2;
+                            clicked => { App.navigate("login"); }
+                        }
+                    }
+                    for account in App.accounts: AccountRow {
+                        account: account;
+                    }
+                }
+            }
+        }
+    }
+}

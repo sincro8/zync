@@ -351,6 +351,8 @@ async fn snapshot(proxy: &Daemon1Proxy<'_>, paths: &Paths) -> Data {
             account.cache_bytes = cache;
             account.last_sync = last_sync;
         }
+        // Missing in a daemon older than this window: the grid then goes by the quota.
+        account.in_drive = proxy.drive_usage(&info.email).await.unwrap_or(0);
         if let Ok(pins) = proxy.list_pins(&info.email).await {
             data.pins
                 .extend(pins.into_iter().map(PinInfo::from).map(|pin| PinData {

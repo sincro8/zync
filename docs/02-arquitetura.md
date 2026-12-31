@@ -266,6 +266,7 @@ A descrição de cada erro é técnica, em inglês; quem exibe traduz pelo nome.
 | `OpenInBrowser` | `(s email, s path) -> ()` | abre `.gdoc` ou qualquer item no site |
 | `Quit` | `() -> ()` | |
 | `AccountDetails` | `(s email) -> (sttsxx)` | (nome, cota usada, limite — 0 é ilimitado —, modo Docs, bytes no cache, última sincronização em segundos Unix — 0 é nunca); para a janela (M6) |
+| `DriveUsage` | `(s email) -> t` | bytes da conta no próprio Drive, sem Gmail e Fotos (0: ainda não se sabe); para o gráfico do Início |
 | `CacheUsage` | `() -> (ttt)` | (usado, limite, mantido offline) do cache, somando as contas |
 | `QueueLength` | `(s email) -> u` | alterações esperando para subir |
 | `RetryQueue` | `(s email) -> u` | "Tentar novamente": as alterações que falharam saem já, sem esperar a próxima tentativa; devolve quantas |

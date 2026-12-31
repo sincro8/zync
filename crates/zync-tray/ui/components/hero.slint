@@ -1,0 +1,144 @@
+// The colored field that opens Início and the login (docs/design/v2): its grid is the whole
+// Drive, and the lit cells are the part of it that is on this computer.
+
+import { Theme } from "../theme.slint";
+import { App } from "../state.slint";
+import { Body, BodySm, Icon } from "basics.slint";
+
+/// The colors of the hero in each state (roles hero-* of docs/design/v2/tokens.css).
+export global Hero {
+    property <string> state: App.route == "login" ? "ok" : App.hero-state;
+    property <bool> bad: state == "reauth" || state == "error" || state == "down";
+    out property <color> bg: bad ? Theme.hero-error-bg
+        : state == "offline" ? Theme.hero-offline-bg
+        : state == "paused" ? Theme.hero-paused-bg : Theme.hero-bg;
+    out property <color> soft: bad ? Theme.hero-error-soft
+        : state == "offline" ? Theme.hero-offline-soft : Theme.hero-soft;
+    out property <color> pin: bad ? Theme.hero-error-pin
+        : state == "offline" ? Theme.hero-offline-pin : Theme.hero-pin;
+    out property <color> recent: bad ? Theme.hero-error-recent
+        : state == "offline" ? Theme.hero-offline-recent : Theme.hero-recent;
+}
+
+/// Filled column by column, like a gauge: offline folders, then recently opened files, then
+/// up to `arriving` cells that pulse while something downloads.
+export component CellGrid {
+    in property <int> columns: 32;
+    in property <int> rows: 5;
+    in property <length> gap: 5px;
+    in property <int> offline;
+    in property <int> recent;
+    in property <int> arriving: 0;
+    in property <string> label;
+    in property <color> pin-color: Hero.pin;
+    in property <color> recent-color: Hero.recent;
+    property <length> cell: (self.width - (columns - 1) * gap) / columns;
+    property <float> pulse: arriving > 0 ? 0.5 - 0.5 * cos(mod(animation-tick() / 1ms, 2400) / 2400 * 360deg) : 0;
+    height: cell * rows + gap * (rows - 1);
+    accessible-role: image;
+    accessible-label: label;
+    for i in columns * rows: Rectangle {
+        property <bool> coming: i >= offline + recent && i < offline + recent + arriving;
+        x: floor(i / rows) * (cell + gap);
+        y: mod(i, rows) * (cell + gap);
+        width: cell;
+        height: cell;
+        border-radius: min(4px, cell / 4);
+        background: i < offline ? pin-color
+            : i < offline + recent ? recent-color
+            : coming ? Theme.hero-cell.mix(recent-color, 1 - pulse) : Theme.hero-cell;
+    }
+}
+
+/// "■ 4,1 GB sempre offline"
+export component Key {
+    in property <color> swatch;
+    in property <color> text-color: Theme.text-secondary;
+    in property <color> value-color: Theme.text-primary;
+    in property <string> value;
+    in property <string> text;
+    HorizontalLayout {
+        spacing: 6px;
+        Rectangle {
+            width: 10px;
+            height: 10px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 3px;
+            background: swatch;
+        }
+        BodySm {
+            text: value;
+            color: value-color;
+            font-weight: 600;
+        }
+        BodySm {
+            text: root.text;
+            color: text-color;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+/// A button on the hero: `primary` is the light one.
+export component HeroButton {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> primary: false;
+    callback clicked;
+    property <bool> keyboard-focus: false;
+    property <color> fg: primary ? Theme.hero-button-ink : Theme.hero-ink;
+    height: 38px;
+    min-width: content.min-width;
+    preferred-width: content.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    if keyboard-focus && focus.has-focus: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: root.width + 8px;
+        height: root.height + 8px;
+        border-radius: Theme.radius-md + 4px;
+        border-width: 2px;
+        border-color: Theme.hero-ink;
+    }
+    Rectangle {
+        y: touch.pressed ? 1px : 0;
+        border-radius: Theme.radius-md;
+        border-width: primary ? 0 : 1px;
+        border-color: Theme.hero-line;
+        background: primary ? Theme.hero-button.with-alpha(touch.has-hover ? 0.9 : 1)
+            : touch.has-hover ? Theme.hero-hover : transparent;
+        content := HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 16px;
+            spacing: 8px;
+            alignment: center;
+            Icon {
+                source: root.icon;
+                tint: fg;
+                y: (parent.height - self.height) / 2;
+            }
+            Body {
+                text: root.text;
+                color: fg;
+                font-weight: 600;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" { root.clicked(); return accept; }
+            reject
+        }
+    }
+}

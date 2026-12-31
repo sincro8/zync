@@ -1,78 +1,57 @@
 // #login — "Entrar com o Google" (one button; the sign-in happens in the browser, ADR 0004).
-// Left: brand, the grid art (a sonar ping: the core is the computer, cells lighting up are
-// files arriving on demand) and the pitch. Right: language, theme and the form.
+// Left: the hero with its grid and the promise. Right: language, theme and the form.
 
 import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
 import { App } from "../state.slint";
-import { Body, BodySm, Headline, Icon, MonoSm, Title } from "../components/basics.slint";
-import { Button, IconButton, Select, TextLink } from "../components/controls.slint";
+import { Body, BodySm, Headline, Icon, MonoSm } from "../components/basics.slint";
+import { Button, Select, TextLink } from "../components/controls.slint";
+import { CellGrid } from "../components/hero.slint";
 import { Callout } from "../components/containers.slint";
 import { ThemeButton } from "../components/theme-button.slint";
 
-/// 16×10 cells, pitch 24 (a 384×240 view box), centered on cell (4, 4).
-component LoginArt {
-    in property <bool> paused;
-    property <float> scale: min(self.width / 384px, self.height / 240px);
-    property <length> ox: (self.width - 384px * scale) / 2;
-    property <length> oy: (self.height - 240px * scale) / 2;
-    // Phase of the 3.2 s cycle; the ring grows during the first 75%.
-    property <float> phase: paused ? 0.9 : mod(animation-tick() / 1ms, 3200) / 3200;
-    property <float> grow: min(phase / 0.75, 1);
-    property <float> ring: 8 + 160 * grow;
-    accessible-role: none;
-    if !paused: Rectangle {
-        property <length> r: ring * 1px * scale;
-        x: ox + (4 * 24 + 12) * 1px * scale - r;
-        y: oy + (4 * 24 + 12) * 1px * scale - r;
-        width: r * 2;
-        height: r * 2;
-        border-radius: r;
-        border-width: 1.5px;
-        border-color: Theme.accent-solid;
-        opacity: 0.5 * (1 - grow);
+/// The box to tick on Google's page: without it the sign-in cannot finish.
+component PermissionTip {
+    Rectangle {
+        border-radius: Theme.radius-md;
+        background: Theme.surface-raised;
     }
-    for i in 160: Rectangle {
-        property <int> c: mod(i, 16);
-        property <int> r: floor(i / 16);
-        property <float> d: sqrt((c - 4) * (c - 4) + (r - 4) * (r - 4));
-        property <float> base: max(0.18, 1 - d / 12);
-        property <float> noise: mod(abs(sin((c * 12.9898 + r * 78.233) * 1rad) * 43758.5453), 1);
-        property <float> dist: d * 24 - 4;
-        property <bool> scans: d > 0 && dist <= 168 && noise < 0.72;
-        property <float> lit: scans && !paused ? max(0, 1 - abs(ring - dist) / 20) : 0;
-        x: ox + (c * 24 + 6) * 1px * scale;
-        y: oy + (r * 24 + 6) * 1px * scale;
-        width: 12px * scale;
-        height: 12px * scale;
-        border-radius: 3px * scale;
-        background: lit > 0.05 ? Theme.accent-text
-            : d == 0 || d < 2.2 ? Theme.accent-solid
-            : d < 4.5 ? Theme.accent-border : Theme.border-default;
-        opacity: base + (1 - base) * max(0.35, 1 - d / 7) * lit;
-    }
-}
-
-component PitchItem {
-    in property <image> icon;
-    in property <string> label;
-    in property <string> text;
-    HorizontalLayout {
-        spacing: 12px;
-        VerticalLayout {
-            alignment: start;
-            padding-top: 1px;
-            Icon {
-                source: root.icon;
-                tint: Theme.accent-text;
-            }
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+        Body {
+            text: @tr("Na página do Google, marque esta caixa:");
+            font-weight: 600;
+            wrap: word-wrap;
         }
-        StyledText {
-            text: @markdown("**\{label}** — \{root.text}");
-            default-color: Theme.text-secondary;
-            default-font-family: Theme.font-sans;
-            default-font-size: Theme.type-body-size;
-            horizontal-stretch: 1;
+        // A picture of Google's page: white in both themes.
+        Rectangle {
+            border-radius: 8px;
+            background: white;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: start;
+                    Rectangle {
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 3px;
+                        background: #0B57D0;
+                        Icon {
+                            source: Icons.check;
+                            size: 14px;
+                            tint: white;
+                        }
+                    }
+                }
+                BodySm {
+                    text: @tr("Ver, editar, criar e excluir todos os seus arquivos do Google Drive");
+                    color: #1F1F1F;
+                    wrap: word-wrap;
+                    horizontal-stretch: 1;
+                }
+            }
         }
     }
 }
@@ -96,91 +75,67 @@ export component LoginScreen {
         : App.login-error == "login_busy" ? @tr("Conclua ou cancele o outro login (por exemplo, o de zync login) e tente de novo.")
         : @tr("Tente de novo. Se continuar, veja os logs em Preferências › Sobre.");
     HorizontalLayout {
-        // ---- brand panel (52%)
+        // ---- the hero (52%)
         Rectangle {
             width: root.width * 52%;
-            background: Theme.bg-subtle;
-            Rectangle {
-                x: parent.width - 1px;
-                width: 1px;
-                background: Theme.border-subtle;
-            }
+            background: Theme.hero-bg;
             VerticalLayout {
-                padding-left: 32px;
-                padding-right: 32px;
-                padding-top: 28px;
-                padding-bottom: 22px;
-                spacing: 20px;
+                padding: 32px;
                 HorizontalLayout {
                     spacing: 10px;
                     alignment: start;
                     Image {
-                        width: 32px;
-                        height: 32px;
+                        width: 28px;
+                        height: 28px;
                         source: @image-url("../brand/zync-mark.svg");
                     }
                     Text {
                         text: "zync";
-                        color: Theme.text-primary;
+                        color: Theme.hero-ink;
                         font-family: Theme.font-sans;
-                        font-size: 22px;
+                        font-size: 19px;
                         font-weight: 600;
-                        letter-spacing: -0.44px;
+                        letter-spacing: -0.4px;
                         vertical-alignment: center;
                     }
                 }
-                LoginArt {
-                    paused: App.art-paused;
+                Rectangle {
                     vertical-stretch: 1;
+                    grid := CellGrid {
+                        y: (parent.height - self.height) / 2;
+                        width: min(parent.width, (parent.height - 24px) * 10 / 7);
+                        x: 0;
+                        columns: 10;
+                        rows: 7;
+                        gap: 8px;
+                        offline: 6;
+                        recent: 3;
+                        arriving: 2;
+                        pin-color: Theme.hero-pin;
+                        recent-color: Theme.hero-recent;
+                    }
                 }
-                VerticalLayout {
-                    spacing: 14px;
-                    Headline {
-                        text: @tr("Seu Drive, como uma pasta.");
-                    }
-                    VerticalLayout {
-                        spacing: 10px;
-                        PitchItem {
-                            icon: Icons.zap;
-                            label: @tr("Stream");
-                            text: @tr("os arquivos aparecem na hora e baixam só quando você abre.");
-                        }
-                        PitchItem {
-                            icon: Icons.hard-drive-download;
-                            label: @tr("Offline");
-                            text: @tr("marque pastas para tê-las sempre no disco.");
-                        }
-                        PitchItem {
-                            icon: Icons.shield-check;
-                            label: @tr("Seguro");
-                            text: @tr("o login é no navegador; as credenciais ficam no cofre do sistema.");
-                        }
-                    }
+                Text {
+                    text: @tr("Todo o seu Drive.\nQuase nada no disco.");
+                    color: Theme.hero-ink;
+                    font-family: Theme.font-sans;
+                    font-size: 38px;
+                    font-weight: 600;
+                    letter-spacing: -1.1px;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    height: 12px;
                 }
                 HorizontalLayout {
                     spacing: 16px;
-                    Image {
-                        height: 24px;
-                        source: Theme.dark ? @image-url("../brand/sincro8-dark.svg") : @image-url("../brand/sincro8-light.svg");
-                        image-fit: contain;
-                        horizontal-alignment: left;
+                    Text {
+                        text: @tr("Os arquivos aparecem como uma pasta comum e só baixam quando você abre.");
+                        color: Theme.hero-soft;
+                        font-family: Theme.font-sans;
+                        font-size: 15px;
+                        wrap: word-wrap;
                         horizontal-stretch: 1;
-                        accessible-role: image;
-                        accessible-label: "Sincro8";
-                    }
-                    HorizontalLayout {
-                        spacing: 6px;
-                        IconButton {
-                            size: "sm";
-                            icon: App.art-paused ? Icons.play : Icons.pause;
-                            tooltip: App.art-paused ? @tr("Retomar animação") : @tr("Pausar animação");
-                            y: (parent.height - self.height) / 2;
-                            clicked => { App.art-paused = !App.art-paused; }
-                        }
-                        MonoSm {
-                            text: App.version;
-                            color: Theme.text-tertiary;
-                        }
                     }
                 }
             }
@@ -218,7 +173,7 @@ export component LoginScreen {
                     horizontal-stretch: 1;
                     alignment: center;
                     spacing: 16px;
-                    Title {
+                    Headline {
                         text: @tr("Conectar o Google Drive");
                     }
                     Body {
@@ -256,11 +211,7 @@ export component LoginScreen {
                         text: waiting ? @tr("Aguardando o navegador…") : @tr("Entrar com o Google");
                         clicked => { App.sign-in(); }
                     }
-                    if App.login-state != "error": BodySm {
-                        text: @tr("Na tela do Google, marque a caixa do Google Drive (“Ver, editar, criar e excluir…”). Sem ela, o login não é concluído.");
-                        color: Theme.text-secondary;
-                        wrap: word-wrap;
-                    }
+                    PermissionTip { }
                     if waiting: Callout {
                         tone: "info";
                         BodySm {

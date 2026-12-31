@@ -1,0 +1,45 @@
+/* Roles the v2 window adds to the Sentinnel v5 contract (docs/design/v1/tokens.css): one hero
+   field per state, and the cells of its grid. scripts/gen-theme.py merges both files. */
+:root,
+[data-theme="dark"] {
+  --hero-bg: #003A42;
+  --hero-soft: #B9D6D6;
+  --hero-pin: #61D4CA;
+  --hero-recent: #14A8A2;
+  --hero-paused-bg: #202F42;
+  --hero-offline-bg: #412A00;
+  --hero-offline-soft: #E6D3AE;
+  --hero-offline-pin: #FFC233;
+  --hero-offline-recent: #986B00;
+  --hero-error-bg: #531A1C;
+  --hero-error-soft: #F1C9C7;
+  --hero-error-pin: #FF928F;
+  --hero-error-recent: #B3565A;
+  --hero-ink: #F4F1E8;
+  --hero-button: #F4F1E8;
+  --hero-button-ink: #0B1A2E;
+  --hero-line: rgb(244 241 232 / 30%);
+  --hero-hover: rgb(255 255 255 / 10%);
+  --hero-cell: rgb(244 241 232 / 9%);
+}
+[data-theme="light"] {
+  --hero-bg: #0A6E78;
+  --hero-soft: #D3ECEC;
+  --hero-pin: #FFFFFF;
+  --hero-recent: #7FD6D0;
+  --hero-paused-bg: #424F62;
+  --hero-offline-bg: #6B4A0C;
+  --hero-offline-soft: #F4E3BF;
+  --hero-offline-pin: #FFC233;
+  --hero-offline-recent: #C9962C;
+  --hero-error-bg: #A81E30;
+  --hero-error-soft: #FCDAD8;
+  --hero-error-pin: #FFFFFF;
+  --hero-error-recent: #EE9C9B;
+  --hero-ink: #FFFFFF;
+  --hero-button: #FFFFFF;
+  --hero-button-ink: #03343C;
+  --hero-line: rgb(255 255 255 / 42%);
+  --hero-hover: rgb(255 255 255 / 10%);
+  --hero-cell: rgb(255 255 255 / 15%);
+}

@@ -298,6 +298,8 @@ pub trait Daemon1 {
     fn quit(&self) -> zbus::Result<()>;
     /// Name, quota, Docs mode, cache use and last sync of an account.
     fn account_details(&self, email: &str) -> zbus::Result<AccountDetailsRow>;
+    /// Bytes of the account in Drive itself, without Gmail and Photos (0: not known yet).
+    fn drive_usage(&self, email: &str) -> zbus::Result<u64>;
     /// `(used, limit, pinned)` bytes of the cache, all accounts together.
     fn cache_usage(&self) -> zbus::Result<(u64, u64, u64)>;
     /// Changes waiting to reach Drive.

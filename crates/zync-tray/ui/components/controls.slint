@@ -20,7 +20,7 @@ component FocusRing inherits Rectangle {
     background: transparent;
 }
 
-/// Primary (one per area), secondary, ghost or danger; sm 28, md 36, lg 44. Busy keeps the
+/// Primary (one per area), secondary, ghost, link (accent text) or danger; sm 28, md 36, lg 44. Busy keeps the
 /// label and shows a spinner. `google` adds the white G tile of "Entrar com o Google".
 export component Button {
     in property <string> text;
@@ -45,6 +45,7 @@ export component Button {
     property <color> fg: !enabled && !busy ? Theme.text-disabled
         : kind == "primary" ? Theme.accent-on-solid
         : kind == "danger" ? Theme.danger-on-solid
+        : kind == "link" ? Theme.accent-text
         : kind == "ghost" ? (hovered ? Theme.text-primary : Theme.text-secondary)
         : Theme.text-primary;
     min-height: h;
@@ -62,7 +63,7 @@ export component Button {
     face := Rectangle {
         y: touch.pressed && !disabled ? 1px : 0;
         background: bg;
-        border-radius: Theme.radius-sm;
+        border-radius: size == "sm" ? 8px : Theme.radius-md;
         border-width: kind == "secondary" || (!enabled && !busy) ? 1px : 0;
         border-color: !enabled && !busy ? Theme.border-subtle
             : hovered ? Theme.border-strong : Theme.border-default;
@@ -99,7 +100,7 @@ export component Button {
                 color: fg;
                 font-family: Theme.font-sans;
                 font-size: size == "sm" ? Theme.type-body-sm-size : size == "lg" ? Theme.type-body-lg-size : Theme.type-body-size;
-                font-weight: 500;
+                font-weight: 600;
                 vertical-alignment: center;
             }
         }
@@ -165,15 +166,16 @@ export component TextLink {
     }
 }
 
-/// 36×20 switch with its label; on: accent.
+/// 36×20 switch with its text, or with only a `label` for screen readers; on: accent.
 export component Switch {
     in-out property <bool> checked;
     in property <string> text;
+    in property <string> label: text;
     in property <bool> enabled: true;
     callback toggled(bool);
     property <bool> keyboard-focus: false;
     accessible-role: switch;
-    accessible-label: text;
+    accessible-label: label;
     accessible-checkable: true;
     accessible-checked: checked;
     accessible-action-default => { toggle(); }
@@ -207,7 +209,7 @@ export component Switch {
                 animate x { duration: Theme.duration-base; easing: cubic-bezier(0.3, 0, 0, 1.15); }
             }
         }
-        Body {
+        if root.text != "": Body {
             text: root.text;
             color: enabled ? Theme.text-primary : Theme.text-disabled;
             wrap: word-wrap;

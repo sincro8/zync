@@ -221,7 +221,7 @@ impl Controller {
         *self.data.borrow_mut() = data;
         if self.first_data.replace(false) {
             let none = self.data.borrow().accounts.is_empty();
-            if none && self.app().get_route() == "accounts" {
+            if none && self.app().get_route() == "home" {
                 self.app().set_route("login".into());
             }
         }
@@ -581,7 +581,7 @@ impl Controller {
     fn finish_onboarding(&self) {
         let app = self.app();
         let Some(email) = self.onboarding.borrow_mut().take() else {
-            self.navigate("accounts");
+            self.navigate("home");
             return;
         };
         let mount = desktop::expand(app.get_onboarding_mount().as_str(), self.paths.home());
@@ -610,7 +610,7 @@ impl Controller {
             self.outcome(Outcome::Mounted(mount_text));
         }
         app.set_onboarding_account(Default::default());
-        self.navigate("accounts");
+        self.navigate("home");
     }
 
     fn choose_mount(&self) {
@@ -806,6 +806,24 @@ impl Controller {
     }
 
     /// Back to the prototype's data, with nothing open (`--snapshot`).
+    /// Captures: the first account in `state` (all of them, but for `needs_reauth`) and
+    /// nothing moving.
+    pub fn demo_state(&self, state: &str) {
+        {
+            let mut data = self.data.borrow_mut();
+            data.transfers.clear();
+            if state == "idle" {
+                data.queue_length = 0;
+            }
+            for (index, account) in data.accounts.iter_mut().enumerate() {
+                let hit = index == 0 || state != "needs_reauth";
+                account.state = if hit { state } else { "idle" }.to_owned();
+                account.last_sync = chrono::Utc::now().timestamp() - 130;
+            }
+        }
+        self.render();
+    }
+
     pub fn reset_demo(&self) {
         *self.data.borrow_mut() = crate::demo::data();
         self.toasts.borrow_mut().clear();
@@ -1090,12 +1108,28 @@ impl Controller {
         on!(on_choose_mount, |c| c.choose_mount());
         on!(on_finish_onboarding, |c| c.finish_onboarding());
         on!(on_open_folder, |c, email: SharedString| {
-            if let Some(mount) = c.account_mount(email.as_str())
+            // Empty: the folder that holds every account.
+            let folder = if email.is_empty() {
+                model::common_folder(&c.data.borrow().accounts)
+            } else {
+                c.account_mount(email.as_str())
+            };
+            if let Some(folder) = folder
                 && !c.is_demo()
             {
-                desktop::open(mount);
+                desktop::open(folder);
             }
         });
+        on!(
+            on_open_parent,
+            |c, email: SharedString, parent: SharedString| {
+                if let Some(mount) = c.account_mount(email.as_str())
+                    && !c.is_demo()
+                {
+                    desktop::open(std::path::Path::new(&mount).join(parent.as_str()));
+                }
+            }
+        );
         on!(on_set_paused, |c, email: SharedString, paused: bool| {
             c.request(Command::SetPaused {
                 email: email.to_string(),

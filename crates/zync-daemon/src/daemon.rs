@@ -69,6 +69,8 @@ struct Health {
     last_sync: AtomicI64,
     /// Display name, quota used and limit (0: unlimited), from `about`.
     about: Mutex<Option<(String, u64, u64)>>,
+    /// Bytes of the account in Drive itself, without Gmail and Photos (0: not known yet).
+    in_drive: AtomicU64,
 }
 
 impl Health {
@@ -570,6 +572,16 @@ impl Daemon {
         ))
     }
 
+    /// Bytes the account keeps in Drive itself, without Gmail and Photos (0: not known yet).
+    pub async fn drive_usage(&self, email: &str) -> Result<u64, DaemonError> {
+        let email = parse_email(email)?;
+        let accounts = self.accounts.lock().await;
+        let runtime = accounts
+            .get(&email)
+            .ok_or_else(|| no_such_account(&email))?;
+        Ok(runtime.health.in_drive.load(Ordering::Relaxed))
+    }
+
     /// Bytes counted against the limit, the limit, and bytes kept offline (all accounts).
     pub async fn cache_usage(&self) -> Result<(u64, u64, u64), DaemonError> {
         let used = self.budget.used().map_err(failed)?;
@@ -974,6 +986,9 @@ async fn fetch_about(account: Arc<Account>, health: Arc<Health>) {
         Ok(about) => {
             let name = about.user.display_name.unwrap_or_default();
             let quota = about.storage_quota;
+            health
+                .in_drive
+                .store(quota.usage_in_drive.unwrap_or(0), Ordering::Relaxed);
             *lock(&health.about) = Some((name, quota.usage.unwrap_or(0), quota.limit.unwrap_or(0)));
         }
         Err(err) => tracing::debug!(%err, "could not read the account name and quota"),

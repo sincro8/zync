@@ -19,3 +19,4 @@ Formato curto: contexto, decisão, consequências. Um arquivo por decisão, nume
 | 0013 | Licença proprietária, avisos de terceiros e distribuição sem COPR | 2026-11-08 |
 | 0014 | Downloads em paralelo por HTTP/1.1, readahead adaptativo e falha rápida sem rede | 2026-11-08 |
 | 0015 | Código aberto sob a GPL-3.0-or-later | 2026-12-30 |
+| 0016 | Janela v2: situação primeiro | 2026-12-31 |

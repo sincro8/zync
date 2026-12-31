@@ -2,7 +2,10 @@
 
 As mudanças de cada versão do Zync. Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões no [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançada]
+## [0.1.0-alpha.3] — 2026-12-30
+
+### Mudado
+- Janela redesenhada: a tela **Início** diz como está a sincronização e mostra quanto do Drive ocupa este computador; Atividade, Offline, Preferências e login mais limpos e em linguagem comum.
 
 ### Corrigido
 - `scripts/install.sh` não avisa mais que falta um cofre de senhas quando ele existe.

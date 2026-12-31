@@ -1,0 +1,212 @@
+// Rows of the lists: a tile, two lines of text and something on the right. No boxes.
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { Body, BodySm, Icon, TitleSm } from "basics.slint";
+
+/// 36px tile with the short type of a file, colored by kind.
+export component FileTile {
+    in property <string> kind;
+    in property <string> tag;
+    property <color> fg: kind == "pdf" ? Theme.danger-text
+        : kind == "doc" ? Theme.info-text
+        : kind == "sheet" ? Theme.success-text
+        : kind == "image" ? Theme.warning-text
+        : kind == "folder" ? Theme.accent-text : Theme.neutral-text;
+    width: 36px;
+    height: 36px;
+    accessible-role: none;
+    Rectangle {
+        border-radius: 9px;
+        background: kind == "pdf" ? Theme.danger-subtle
+            : kind == "doc" ? Theme.info-subtle
+            : kind == "sheet" ? Theme.success-subtle
+            : kind == "image" ? Theme.warning-subtle
+            : kind == "folder" ? Theme.accent-subtle : Theme.neutral-subtle;
+        if tag != "" && kind != "folder": Text {
+            text: tag;
+            color: fg;
+            font-family: Theme.font-sans;
+            font-size: 11px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if tag == "" || kind == "folder": Icon {
+            source: kind == "folder" ? Icons.folder : Icons.file;
+            tint: fg;
+        }
+    }
+}
+
+/// A ring that fills with the progress of a transfer.
+export component Ring {
+    in property <float> ratio;
+    in property <bool> muted: false;
+    in property <string> label;
+    property <float> part: max(0.001, min(0.999, ratio));
+    width: 34px;
+    height: 34px;
+    accessible-role: progress-indicator;
+    accessible-label: label;
+    accessible-value: round(part * 100) + "%";
+    Rectangle {
+        x: 1px;
+        y: 1px;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        border-width: 4px;
+        border-color: Theme.neutral-subtle;
+    }
+    if ratio > 0: Path {
+        width: 34px;
+        height: 34px;
+        viewbox-width: 34;
+        viewbox-height: 34;
+        stroke: muted ? Theme.neutral-solid : Theme.accent-solid;
+        stroke-width: 4px;
+        stroke-line-cap: round;
+        fill: transparent;
+        MoveTo {
+            x: 17;
+            y: 3;
+        }
+        ArcTo {
+            x: 17 + 14 * sin(part * 360deg);
+            y: 17 - 14 * cos(part * 360deg);
+            radius-x: 14;
+            radius-y: 14;
+            sweep: true;
+            large-arc: part > 0.5;
+        }
+    }
+}
+
+/// Lead (tile, avatar or ring) and trailing content come from the outside.
+export component ListRow {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <color> subtitle-color: Theme.text-tertiary;
+    in property <string> side;
+    height: 56px;
+    accessible-role: groupbox;
+    accessible-label: title + ", " + subtitle;
+    touch := TouchArea { }
+    Rectangle {
+        x: -10px;
+        width: parent.width + 20px;
+        border-radius: Theme.radius-md;
+        background: touch.has-hover ? Theme.surface-raised : transparent;
+        animate background { duration: Theme.duration-fast; }
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        // Room for the lead, drawn over it by `FileRow` and the like.
+        Rectangle {
+            width: 36px;
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 1px;
+            Body {
+                text: title;
+                font-weight: 600;
+                overflow: elide;
+            }
+            BodySm {
+                text: subtitle;
+                color: subtitle-color;
+                overflow: elide;
+            }
+        }
+        if side != "": BodySm {
+            text: side;
+            color: Theme.text-secondary;
+            horizontal-alignment: right;
+        }
+        @children
+    }
+}
+
+/// A row that opens with the tile of its file.
+export component FileRow {
+    in property <string> kind;
+    in property <string> tag;
+    in property <string> title;
+    in property <string> subtitle;
+    in property <color> subtitle-color: Theme.text-tertiary;
+    in property <string> side;
+    height: 56px;
+    ListRow {
+        width: parent.width;
+        title: root.title;
+        subtitle: root.subtitle;
+        subtitle-color: root.subtitle-color;
+        side: root.side;
+        @children
+    }
+    FileTile {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        kind: root.kind;
+        tag: root.tag;
+    }
+}
+
+/// Heading of a list, with room for an action on the right.
+export component SectionHead {
+    in property <string> title;
+    height: 32px;
+    HorizontalLayout {
+        TitleSm {
+            text: title;
+            font-size: 15px;
+            horizontal-stretch: 1;
+        }
+        @children
+    }
+}
+
+/// A setting: what it is on the left, its control on the right, a line below.
+export component SettingRow {
+    in property <string> title;
+    in property <string> help;
+    in property <bool> last: false;
+    min-height: max(60px, content.preferred-height);
+    content := HorizontalLayout {
+        width: parent.width;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: 24px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Body {
+                text: title;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
+            if help != "": BodySm {
+                text: help;
+                color: Theme.text-tertiary;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                @children
+            }
+        }
+    }
+    if !last: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.border-subtle;
+    }
+}

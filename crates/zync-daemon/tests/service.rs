@@ -131,7 +131,7 @@ async fn mock_drive() -> MockServer {
     Mock::given(path("/drive/v3/about"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "user": {"emailAddress": EMAIL},
-            "storageQuota": {"limit": "1000000000", "usage": "10"},
+            "storageQuota": {"limit": "1000000000", "usage": "10", "usageInDrive": "7"},
         })))
         .mount(&server)
         .await;
@@ -379,6 +379,7 @@ async fn the_daemon_over_dbus() {
         (10, 1_000_000_000, "shortcut")
     );
     assert!(last_sync > 0, "a poll has run");
+    assert_eq!(proxy.drive_usage(EMAIL).await.unwrap(), 7);
     let (_, cache_limit, _) = proxy.cache_usage().await.unwrap();
     assert_eq!(cache_limit, 10 * 1024 * 1024 * 1024);
     assert_eq!(proxy.queue_length(EMAIL).await.unwrap(), 0);

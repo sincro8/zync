@@ -84,6 +84,10 @@ impl Service {
         self.daemon.account_details(&email).await
     }
 
+    async fn drive_usage(&self, email: String) -> Result<u64, DaemonError> {
+        self.daemon.drive_usage(&email).await
+    }
+
     async fn cache_usage(&self) -> Result<(u64, u64, u64), DaemonError> {
         self.daemon.cache_usage().await
     }

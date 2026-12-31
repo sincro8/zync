@@ -41,6 +41,10 @@ Use **somente papéis**. Nunca `--gray-7` ou `#14A8A2` direto no protótipo ou n
 
 Regra do tema claro: Lince sobre branco dá 2,9:1, por isso ação e texto usam Profundo; Lince fica em bordas e na arte.
 
+### Topo do Início (janela v2)
+
+Papéis `--hero-*` em `docs/design/v2/tokens.css`: fundo, texto suave e as duas cores das células para cada situação (normal, pausado, sem internet, erro), mais botões e linhas sobre o campo de cor. Só o topo do Início e o login usam esses papéis (ADR 0016).
+
 ## Tipografia
 
 Inter para UI, JetBrains Mono para caminhos, IDs, tamanhos, horários e velocidades. Escala (`--type-*`): display 32/40·600, headline 24/32·600, title 20/28·600, title-sm 16/24·600, body-lg 16/24, body 14/20, body-sm 13/20, caption 12/16·500, mono 13/20, mono-sm 12/18. Números tabulares em medidores e tabelas.

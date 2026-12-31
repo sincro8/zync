@@ -1,197 +1,36 @@
-// #activity — transfers in progress and what happened recently (docs/04-prototipo.md).
+// #activity — what is moving now and what happened, in plain sentences (docs/design/v2).
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
-import { App, TransferItem, ActivityItem } from "../state.slint";
-import { Badge, Body, BodySm, Caption, Icon, MeterTrack, MonoSm } from "../components/basics.slint";
+import { App } from "../state.slint";
+import { Body, BodySm } from "../components/basics.slint";
 import { Button, Segmented, TextLink } from "../components/controls.slint";
-import { Callout, Divider, EmptyState, PageHead, Panel } from "../components/containers.slint";
+import { Callout, EmptyState, PageHead } from "../components/containers.slint";
+import { FileRow, Ring } from "../components/rows.slint";
 
-component TransferRow {
-    in property <TransferItem> item;
-    VerticalLayout {
-        padding-left: Theme.panel-padding;
-        padding-right: Theme.panel-padding;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        spacing: 6px;
-        HorizontalLayout {
-            spacing: 12px;
-            Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: Theme.radius-sm;
-                background: Theme.surface-raised;
-                accessible-role: AccessibleRole.text;
-                accessible-label: item.up ? @tr("Enviando") : @tr("Baixando");
-                Icon {
-                    source: item.up ? Icons.arrow-up : Icons.arrow-down;
-                    size: 16px;
-                    tint: item.up ? Theme.accent-text : Theme.info-text;
-                }
-            }
-            VerticalLayout {
-                horizontal-stretch: 1;
-                Body {
-                    text: item.name;
-                    font-weight: 500;
-                    overflow: elide;
-                }
-                MonoSm {
-                    text: item.path;
-                    color: Theme.text-tertiary;
-                    overflow: elide;
-                }
-            }
-            VerticalLayout {
-                MonoSm {
-                    text: item.percent + " · " + item.size;
-                    color: Theme.text-secondary;
-                    horizontal-alignment: right;
-                }
-                MonoSm {
-                    text: item.paused ? @tr("pausado") : item.speed;
-                    color: Theme.text-tertiary;
-                    horizontal-alignment: right;
-                }
-            }
-        }
-        HorizontalLayout {
-            padding-left: 44px;
-            MeterTrack {
-                ratio: item.ratio;
-                thin: true;
-                tone: item.paused ? "muted" : "accent";
-                label: item.name;
-            }
-        }
-    }
-}
-
-component RecentRow {
-    in property <ActivityItem> item;
-    in property <bool> first;
-    property <bool> pending: item.state == "warning";
-    min-height: Theme.row-height;
-    if !first: Divider {
-        y: 0;
-    }
-    if pending: Rectangle {
-        x: 0;
-        width: 3px;
-        background: Theme.warning-solid;
-    }
-    touch := TouchArea { }
-    Rectangle {
-        background: touch.has-hover ? Theme.surface-hover : transparent;
-    }
-    HorizontalLayout {
-        padding-left: Theme.cell-padding-x;
-        padding-right: Theme.cell-padding-x;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        spacing: Theme.cell-padding-x;
-        MonoSm {
-            width: 72px;
-            text: item.time;
-            color: Theme.text-secondary;
-        }
-        VerticalLayout {
-            horizontal-stretch: 1;
-            alignment: center;
-            HorizontalLayout {
-                spacing: 8px;
-                Icon {
-                    source: Icons.file;
-                    tint: Theme.text-tertiary;
-                    y: (parent.height - self.height) / 2;
-                }
-                Body {
-                    text: item.name;
-                    overflow: elide;
-                    horizontal-stretch: 1;
-                }
-            }
-            if item.path != "" && item.path != item.name: BodySm {
-                text: item.path;
-                color: Theme.text-tertiary;
-                overflow: elide;
-            }
-        }
-        HorizontalLayout {
-            width: 120px;
-            alignment: start;
-            Badge {
-                text: App.action-label(item.action);
-                tone: App.action-tone(item.action, item.state);
-                y: (parent.height - self.height) / 2;
-            }
-        }
-        BodySm {
-            width: 180px;
-            text: item.email;
-            color: Theme.text-secondary;
-            overflow: elide;
-        }
-    }
+component DayHead inherits BodySm {
+    color: Theme.text-tertiary;
+    font-weight: 600;
+    height: 30px;
 }
 
 export component ActivityScreen {
     ScrollView {
         VerticalLayout {
-            padding: 24px;
-            spacing: 16px;
+            padding: 28px;
+            spacing: 12px;
             alignment: start;
             PageHead {
                 title: @tr("Atividade");
-                lead: @tr("O que está sendo transferido agora e o que aconteceu recentemente.");
                 if App.activity-filter-labels.length > 2: Segmented {
                     labels: App.activity-filter-labels;
                     label: @tr("Filtrar por conta");
                     current <=> App.activity-filter;
                 }
             }
-            Panel {
-                title: @tr("Em andamento");
-                meta: App.transfers.length > 0
-                    ? @tr("{n} transferência · fila: {0}" | "{n} transferências · fila: {0}" % App.transfers.length, App.queue-length)
-                    : App.queue-length > 0 ? @tr("fila: {0}", App.queue-length) : "";
-                flush: true;
-                if App.transfers.length > 0: VerticalLayout {
-                    Divider { }
-                    for transfer[index] in App.transfers: VerticalLayout {
-                        if index > 0: Divider { }
-                        TransferRow {
-                            item: transfer;
-                        }
-                    }
-                    Divider { }
-                    HorizontalLayout {
-                        padding-left: Theme.panel-padding;
-                        padding-right: Theme.panel-padding;
-                        padding-top: 10px;
-                        padding-bottom: 10px;
-                        alignment: start;
-                        Button {
-                            kind: "ghost";
-                            size: "sm";
-                            icon: App.global-state == "paused" ? Icons.play : Icons.pause;
-                            text: App.global-state == "paused" ? @tr("Retomar tudo") : @tr("Pausar tudo");
-                            clicked => { App.pause-all(App.global-state != "paused"); }
-                        }
-                    }
-                }
-                if App.transfers.length == 0: EmptyState {
-                    icon: Icons.check-circle;
-                    title: @tr("Tudo sincronizado");
-                    text: App.queue-length > 0
-                        ? @tr("Nenhuma transferência agora; {0} alteração esperando na fila." | "Nenhuma transferência agora; {0} alterações esperando na fila." % App.queue-length, App.queue-length)
-                        : @tr("Nenhuma transferência pendente.");
-                }
-            }
             for email in App.quota-full: Callout {
-                tone: "danger";
+                tone: "warning";
                 Body {
                     text: @tr("{0} está sem espaço: as alterações esperam na fila até liberar armazenamento.", email);
                     wrap: word-wrap;
@@ -213,57 +52,60 @@ export component ActivityScreen {
                     }
                 }
             }
-            Panel {
-                title: @tr("Recentes");
-                meta: @tr("desde que o Zync abriu");
-                flush: true;
-                if App.recent.length > 0: VerticalLayout {
-                    Rectangle {
-                        height: 36px;
-                        background: Theme.surface-raised;
-                        HorizontalLayout {
-                            padding-left: Theme.cell-padding-x;
-                            padding-right: Theme.cell-padding-x;
-                            spacing: Theme.cell-padding-x;
-                            Caption {
-                                width: 72px;
-                                text: @tr("Horário");
-                                color: Theme.text-secondary;
-                            }
-                            Caption {
-                                text: @tr("Arquivo");
-                                color: Theme.text-secondary;
-                                horizontal-stretch: 1;
-                            }
-                            Caption {
-                                width: 120px;
-                                text: @tr("Ação");
-                                color: Theme.text-secondary;
-                            }
-                            Caption {
-                                width: 180px;
-                                text: @tr("Conta");
-                                color: Theme.text-secondary;
-                            }
-                        }
-                        Divider {
-                            y: parent.height - 1px;
-                        }
+            if App.transfers.length > 0 || App.queue-length > 0: VerticalLayout {
+                spacing: 2px;
+                HorizontalLayout {
+                    DayHead {
+                        text: @tr("Agora");
+                        horizontal-stretch: 1;
                     }
-                    for item[index] in App.recent: RecentRow {
-                        item: item;
-                        first: index == 0;
+                    if App.queue-length > 0: DayHead {
+                        text: @tr("{n} na fila" | "{n} na fila" % App.queue-length);
+                        font-weight: 400;
                     }
                 }
-                if App.recent.length == 0: VerticalLayout {
-                    padding-left: Theme.panel-padding;
-                    padding-right: Theme.panel-padding;
-                    padding-bottom: Theme.panel-padding;
-                    BodySm {
-                        text: @tr("Nada recente.");
-                        color: Theme.text-tertiary;
+                for item in App.transfers: FileRow {
+                    kind: item.kind;
+                    tag: item.tag;
+                    title: item.name;
+                    subtitle: item.paused ? @tr("Pausado")
+                        : item.up ? @tr("Enviando para {0}", item.place) : @tr("Baixando de {0}", item.place);
+                    side: item.progress;
+                    Ring {
+                        y: (parent.height - self.height) / 2;
+                        ratio: item.ratio;
+                        muted: item.paused;
+                        label: item.name;
                     }
                 }
+            }
+            if App.recent.length > 0: VerticalLayout {
+                spacing: 2px;
+                for item in App.recent: VerticalLayout {
+                    if item.day != "": DayHead {
+                        text: item.day;
+                    }
+                    FileRow {
+                        kind: item.kind;
+                        tag: item.tag;
+                        title: item.name;
+                        subtitle: App.action-text(item.action, item.state, item.place);
+                        subtitle-color: item.state == "error" ? Theme.danger-text
+                            : item.state == "warning" ? Theme.warning-text : Theme.text-tertiary;
+                        side: item.time;
+                        if item.action == "conflict": Button {
+                            size: "sm";
+                            text: @tr("Ver as duas");
+                            y: (parent.height - self.height) / 2;
+                            clicked => { App.open-parent(item.email, item.parent); }
+                        }
+                    }
+                }
+            }
+            if App.transfers.length == 0 && App.recent.length == 0 && App.queue-length == 0: EmptyState {
+                icon: Icons.check-circle;
+                title: @tr("Tudo em dia");
+                text: @tr("Nada aconteceu desde que o Zync abriu.");
             }
         }
     }

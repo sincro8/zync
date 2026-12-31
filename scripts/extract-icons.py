@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the icons of the approved prototype (docs/design/v1/app.js) as SVG files.
+"""Writes the icons of the approved prototypes (docs/design/v1/app.js and v2/icons.js) as SVG
+files.
 
 - crates/zync-tray/ui/icons/<name>.svg: Lucide-style outline icons for the window, drawn in
   black so Slint can `colorize` them with a theme role.
@@ -12,12 +13,14 @@
     python3 scripts/extract-icons.py --check  # fails if they are out of date
 """
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "docs/design/v1/app.js"
+V2_ICONS = ROOT / "docs/design/v2/icons.js"
 UI_ICONS = ROOT / "crates/zync-tray/ui/icons"
 TRAY_ICONS = ROOT / "packaging/icons/hicolor/scalable/status"
 APP_ICON = ROOT / "packaging/icons/hicolor/scalable/apps/zync.svg"
@@ -59,6 +62,9 @@ def outputs() -> dict[Path, str]:
     for name, expr in object_entries(source, "ICONS").items():
         kebab = re.sub(r"(?<!^)([A-Z])", r"-\1", name).lower()
         files[UI_ICONS / f"{kebab}.svg"] = WINDOW.format(body=js_string(expr, {}))
+    # Icons the v2 window adds, from its mockup.
+    added = json.loads(V2_ICONS.read_text().split("const ICONS = ", 1)[1].rstrip().rstrip(";"))
+    files[UI_ICONS / "home.svg"] = WINDOW.format(body=added["home"])
     cloud = re.search(r"const CLOUD = '([^']*)';", source)
     if not cloud:
         raise SystemExit("CLOUD not found")

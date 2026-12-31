@@ -40,7 +40,8 @@ docs/
   07-drive-api.md         # endpoints, campos, limites, upload resumable, changes, export
   08-convencoes.md        # convenções de código, testes, commits, logs
   adr/                    # registros de decisão (curtos)
-  design/v1/              # Fase 0: protótipo HTML/Tailwind
+  design/v2/              # desenho atual da janela: mockup navegável e tokens novos (ADR 0016)
+  design/v1/              # Fase 0: protótipo HTML/Tailwind (histórico)
     index.html, theme.css, app.js  # protótipo navegável
     i18n.js               # textos da interface em pt-BR, en e es
     tokens.css            # tokens do Sentinnel v5 (não editar à mão)

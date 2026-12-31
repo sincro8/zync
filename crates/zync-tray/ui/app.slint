@@ -1,6 +1,5 @@
-// The Zync window: the screens of the approved prototype (docs/design/v1, docs/04-prototipo.md)
-// with real data from the daemon. Login and onboarding have no rail; the rest share the
-// 48px bar and the 200px rail.
+// The Zync window: the approved v2 design (docs/design/v2) with real data from the daemon.
+// Login and onboarding have no rail; the rest share the 200px rail.
 
 import "fonts/Inter-Regular.ttf";
 import "fonts/Inter-Medium.ttf";
@@ -12,11 +11,10 @@ import { Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Icons } from "icons/icons.slint";
 import { App, AccountItem, ActivityItem, FolderItem, PinItem, ToastItem, TransferItem } from "state.slint";
-import { Badge, Body, Icon, MonoSm, TitleSm } from "components/basics.slint";
+import { Body, Caption, Icon } from "components/basics.slint";
 import { Button, IconButton } from "components/controls.slint";
 import { NavItem } from "components/containers.slint";
-import { ThemeButton } from "components/theme-button.slint";
-import { AccountsScreen } from "screens/accounts.slint";
+import { HomeScreen } from "screens/home.slint";
 import { ActivityScreen } from "screens/activity.slint";
 import { OfflineScreen } from "screens/offline.slint";
 import { SettingsScreen } from "screens/settings.slint";
@@ -48,62 +46,32 @@ component Brand {
     }
 }
 
-component TopBar {
-    in property <string> title;
-    height: 48px;
-    HorizontalLayout {
-        Rectangle {
-            width: 200px;
-            HorizontalLayout {
-                padding-left: 16px;
-                alignment: start;
-                Brand { }
-            }
-        }
-        TitleSm {
-            text: title;
-            overflow: elide;
-            horizontal-stretch: 1;
-        }
-        HorizontalLayout {
-            padding-right: 6px;
-            alignment: end;
-            ThemeButton {
-                y: (parent.height - self.height) / 2;
-            }
-        }
-    }
-    Rectangle {
-        y: parent.height - 1px;
-        height: 1px;
-        background: Theme.border-subtle;
-    }
-}
-
 component Rail {
     width: 200px;
     Rectangle {
-        background: Theme.bg-subtle;
-        Rectangle {
-            x: parent.width - 1px;
-            width: 1px;
-            background: Theme.border-subtle;
-        }
+        background: Theme.bg-canvas;
         VerticalLayout {
-            padding-top: 12px;
-            padding-bottom: 12px;
-            padding-left: 8px;
-            padding-right: 8px;
+            padding-top: 18px;
+            padding-bottom: 14px;
+            padding-left: 12px;
+            padding-right: 12px;
             spacing: 2px;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-bottom: 18px;
+                alignment: start;
+                Brand { }
+            }
             NavItem {
-                text: @tr("Contas");
-                icon: Icons.users;
-                active: App.route == "accounts";
-                clicked => { App.navigate("accounts"); }
+                text: @tr("Início");
+                icon: Icons.home;
+                active: App.route == "home";
+                clicked => { App.navigate("home"); }
             }
             NavItem {
                 text: @tr("Atividade");
                 icon: Icons.activity;
+                count: App.now-total + App.queue-length > 0 ? (App.now-total + App.queue-length) + "" : "";
                 active: App.route == "activity";
                 clicked => { App.navigate("activity"); }
             }
@@ -122,32 +90,9 @@ component Rail {
             Rectangle {
                 vertical-stretch: 1;
             }
-            VerticalLayout {
-                padding-left: 4px;
-                padding-top: 12px;
-                spacing: 8px;
-                alignment: end;
-                HorizontalLayout {
-                    alignment: start;
-                    if !App.daemon-running: Badge {
-                        tone: "danger";
-                        text: @tr("zyncd parado");
-                    }
-                    if App.daemon-running && App.global-state == "syncing": Badge {
-                        tone: "info";
-                        spinning: true;
-                        text: @tr("Sincronizando");
-                    }
-                    if App.daemon-running && App.global-state == "paused": Badge {
-                        tone: "neutral";
-                        text: @tr("Pausado");
-                    }
-                    if App.daemon-running && App.global-state != "syncing" && App.global-state != "paused": Badge {
-                        tone: App.global-state == "error" ? "danger" : "success";
-                        text: App.global-state == "error" ? @tr("Erro") : @tr("Sincronizado");
-                    }
-                }
-                MonoSm {
+            HorizontalLayout {
+                padding-left: 10px;
+                Caption {
                     text: App.version;
                     color: Theme.text-tertiary;
                 }
@@ -216,9 +161,9 @@ component Toasts {
 export component AppWindow inherits Window {
     title: "Zync";
     icon: @image-url("brand/zync-mark.svg");
-    preferred-width: 960px;
-    preferred-height: 640px;
-    min-width: 820px;
+    preferred-width: 1000px;
+    preferred-height: 680px;
+    min-width: 860px;
     min-height: 560px;
     default-font-family: "Inter";
     background: Theme.surface-default;
@@ -230,21 +175,16 @@ export component AppWindow inherits Window {
         width: parent.width;
         height: parent.height;
     }
-    if App.route != "login": VerticalLayout {
-        TopBar {
-            title: App.route == "onboarding" ? @tr("Primeira configuração")
-                : App.route == "activity" ? @tr("Atividade")
-                : App.route == "offline" ? @tr("Pastas offline")
-                : App.route == "settings" ? @tr("Preferências") : @tr("Contas");
-        }
-        HorizontalLayout {
-            if App.route != "onboarding": Rail { }
-            if App.route == "onboarding": OnboardingScreen { }
-            if App.route == "accounts": AccountsScreen { }
-            if App.route == "activity": ActivityScreen { }
-            if App.route == "offline": OfflineScreen { }
-            if App.route == "settings": SettingsScreen { }
-        }
+    if App.route == "onboarding": OnboardingScreen {
+        width: parent.width;
+        height: parent.height;
+    }
+    if App.route != "login" && App.route != "onboarding": HorizontalLayout {
+        Rail { }
+        if App.route == "home": HomeScreen { }
+        if App.route == "activity": ActivityScreen { }
+        if App.route == "offline": OfflineScreen { }
+        if App.route == "settings": SettingsScreen { }
     }
     if App.dialog == "remove": RemoveDialog {
         width: parent.width;

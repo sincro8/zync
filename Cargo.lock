@@ -7474,7 +7474,7 @@ dependencies = [
 
 [[package]]
 name = "zync-cli"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7491,7 +7491,7 @@ dependencies = [
 
 [[package]]
 name = "zync-core"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "anyhow",
  "bytes",
@@ -7517,7 +7517,7 @@ dependencies = [
 
 [[package]]
 name = "zync-daemon"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7540,7 +7540,7 @@ dependencies = [
 
 [[package]]
 name = "zync-fuse"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "fuser",
  "rustix 1.1.6",
@@ -7556,7 +7556,7 @@ dependencies = [
 
 [[package]]
 name = "zync-tray"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "anyhow",
  "chrono",

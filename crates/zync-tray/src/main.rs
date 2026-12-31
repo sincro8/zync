@@ -47,7 +47,7 @@ pub const DESKTOP_ID: &str = "zync-tray";
 const ROUTES: [&str; 6] = [
     "login",
     "onboarding",
-    "accounts",
+    "home",
     "activity",
     "offline",
     "settings",
@@ -72,6 +72,10 @@ fn parse_args() -> anyhow::Result<Args> {
             "--demo" => args.demo = true,
             "--show" => {
                 args.route = raw.next().context("--show needs a screen")?;
+                if args.route == "accounts" {
+                    // Its name before the v2 window.
+                    args.route = "home".into();
+                }
                 if !ROUTES.contains(&args.route.as_str()) {
                     bail!(
                         "unknown screen {:?} (one of {})",

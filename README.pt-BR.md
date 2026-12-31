@@ -25,7 +25,7 @@
   <a href="#desenvolvimento">Desenvolver</a>
 </p>
 
-![Janela do Zync com duas contas](docs/design/slint/screenshots/accounts-dark.png)
+![Janela do Zync com duas contas](docs/design/slint/screenshots/home-dark.png)
 
 > [!WARNING]
 > O Zync está em **alpha**. Ele escreve no seu Drive de verdade: comece com uma conta de teste ou tenha outra cópia dos arquivos importantes.
@@ -92,7 +92,7 @@ Enquanto o app no Google estiver em "Teste", **cada login vence em 7 dias**. Par
 1. No Google Cloud Console, abra [Google Auth Platform › Público-alvo](https://console.cloud.google.com/auth/audience) e clique em **Publicar app**. O status deve mudar para **Em produção**.
 2. Se o botão estiver apagado, preencha antes a página **Branding**. A página inicial, a política de privacidade e os termos podem ser links do seu próprio repositório ou site. Deixe o logotipo vazio, porque ele pode exigir a verificação.
 3. Pode ignorar os avisos de que o app "precisa ser verificado".
-4. No Zync, use **Contas › ⋯ › Reautenticar**. É preciso mesmo que a conta pareça conectada, porque o login atual foi feito no modo de teste.
+4. No Zync, use **Início › ⋯ da conta › Reautenticar**. É preciso mesmo que a conta pareça conectada, porque o login atual foi feito no modo de teste.
 
 Ao entrar, o Google avisa que não verificou o app. Como o app é seu, clique em **Avançado** e continue.
 
@@ -113,11 +113,11 @@ Dentro dela, `My Drive` é o Meu Drive, `Shared drives` são os drives compartil
 
 | Quero… | Como fazer |
 |---|---|
-| Usar uma pasta sem internet | **Offline › Adicionar pasta…** e marque a pasta |
-| Limitar o espaço em disco | **Preferências**, limite do cache (10 GB por padrão). As pastas offline não são removidas |
+| Usar uma pasta sem internet | **Offline › Escolher pastas** e marque a pasta |
+| Limitar o espaço em disco | **Preferências › Espaço para arquivos abertos** (10 GB por padrão). As pastas offline não são removidas |
 | Ver o que está subindo ou baixando | **Atividade** |
-| Pausar a sincronização | **Contas › Pausar**, ou o menu do ícone na bandeja. A pasta continua acessível |
-| Adicionar outra conta | **Contas › Adicionar conta** |
+| Pausar a sincronização | **Início › Pausar**, ou o menu do ícone na bandeja. A pasta continua acessível |
+| Adicionar outra conta | **Início › Contas › Adicionar** |
 | Abrir Docs no LibreOffice | Escolha **Exportar Office** para os Google Docs em **Preferências** |
 | Recuperar algo que apaguei | Está na lixeira do Drive, a não ser que você tenha escolhido a exclusão definitiva |
 
@@ -143,8 +143,8 @@ zync logout voce@gmail.com                        # remove a conta deste computa
 
 | Sintoma | O que fazer |
 |---|---|
-| A janela mostra "zyncd parado" | `systemctl --user restart zync`. Se continuar, veja `journalctl --user -u zync` |
-| A conta pede para reautenticar | Clique em **Reautenticar**. Se acontece toda semana, veja [Evitar o login toda semana](#evitar-o-login-toda-semana) |
+| A janela mostra "O Zync está parado" | `systemctl --user restart zync`. Se continuar, veja `journalctl --user -u zync` |
+| A conta pede para reautenticar | Clique em **Entrar com o Google** no Início. Se acontece toda semana, veja [Evitar o login toda semana](#evitar-o-login-toda-semana) |
 | "Faltou autorizar o Google Drive" ao entrar | Entre de novo e marque a caixa do Google Drive na página do Google |
 | A pasta travou depois de uma queda | `fusermount3 -u "$HOME/Google Drive/<sua conta>"` e depois `systemctl --user restart zync` |
 | Um arquivo não abre sem rede | Só abrem os que já estão no cache ou em pastas offline |

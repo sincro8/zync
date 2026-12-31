@@ -3,7 +3,7 @@
 
 import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
-import { Body, BodySm, Caption, Icon, Title, TitleSm } from "basics.slint";
+import { Body, BodySm, Caption, Headline, Icon, TitleSm } from "basics.slint";
 
 /// Card: surface-default, border-subtle, radius md; head with title-sm, description (body-sm
 /// secondary) and meta on the right; body padded unless `flush`.
@@ -63,7 +63,7 @@ export component Divider inherits Rectangle {
     background: Theme.border-subtle;
 }
 
-/// Page title (title) and lead (body secondary), with room for an action on the right.
+/// Page title (headline) and an optional lead (body secondary), with room for an action on the right.
 export component PageHead {
     in property <string> title;
     in property <string> lead;
@@ -73,11 +73,11 @@ export component PageHead {
         VerticalLayout {
             spacing: 4px;
             horizontal-stretch: 1;
-            Title {
+            Headline {
                 text: title;
                 accessible-role: AccessibleRole.text;
             }
-            Body {
+            if lead != "": Body {
                 text: lead;
                 color: Theme.text-secondary;
                 wrap: word-wrap;
@@ -173,11 +173,12 @@ export component EmptyState {
     }
 }
 
-/// Rail item: 40px, icon 20 + label; active with accent-subtle and a 3px mark on the left.
+/// Rail item: 40px, icon 18 + label and an optional count; the active one on surface-overlay.
 export component NavItem {
     in property <string> text;
     in property <image> icon;
     in property <bool> active;
+    in property <string> count;
     callback clicked;
     property <bool> keyboard-focus: false;
     accessible-role: tab;
@@ -186,18 +187,9 @@ export component NavItem {
     accessible-action-default => { clicked(); }
     forward-focus: focus;
     height: 40px;
-    if active: Rectangle {
-        x: -8px;
-        y: 8px;
-        width: 3px;
-        height: parent.height - 16px;
-        border-top-right-radius: 3px;
-        border-bottom-right-radius: 3px;
-        background: Theme.accent-solid;
-    }
     Rectangle {
-        border-radius: Theme.radius-sm;
-        background: active ? Theme.accent-subtle : touch.has-hover ? Theme.surface-hover : transparent;
+        border-radius: Theme.radius-md;
+        background: active ? Theme.surface-overlay : touch.has-hover ? Theme.surface-hover : transparent;
         border-width: keyboard-focus && focus.has-focus ? 2px : 0;
         border-color: Theme.focus-ring;
         animate background { duration: Theme.duration-fast; }
@@ -207,15 +199,21 @@ export component NavItem {
             spacing: 12px;
             Icon {
                 source: root.icon;
-                size: 20px;
+                size: 18px;
                 tint: active ? Theme.accent-text : touch.has-hover ? Theme.text-primary : Theme.text-secondary;
                 y: (parent.height - self.height) / 2;
             }
             Body {
                 text: root.text;
-                font-weight: 500;
-                color: active ? Theme.accent-text : touch.has-hover ? Theme.text-primary : Theme.text-secondary;
+                font-weight: active ? 600 : 500;
+                color: active || touch.has-hover ? Theme.text-primary : Theme.text-secondary;
                 overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if count != "": BodySm {
+                text: count;
+                color: Theme.text-tertiary;
+                font-weight: 600;
             }
         }
     }

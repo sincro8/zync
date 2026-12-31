@@ -1,73 +1,104 @@
-// #offline — offline folders and disk use (docs/04-prototipo.md).
+// #offline — the folders kept on this computer and the disk they take (docs/design/v2).
 
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
 import { App, PinItem } from "../state.slint";
-import { Badge, BodySm, Icon, Meter, MeterTrack, Mono, MonoSm } from "../components/basics.slint";
-import { Button, TextLink } from "../components/controls.slint";
-import { Divider, EmptyState, PageHead, Panel } from "../components/containers.slint";
+import { BodySm, Title } from "../components/basics.slint";
+import { Button, IconButton, TextLink } from "../components/controls.slint";
+import { EmptyState, PageHead } from "../components/containers.slint";
+import { Key } from "../components/hero.slint";
+import { FileTile, ListRow, Ring } from "../components/rows.slint";
 
 component PinRow {
     in property <PinItem> pin;
-    min-height: 60px;
-    HorizontalLayout {
-        padding-left: Theme.panel-padding;
-        padding-right: 12px;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        spacing: 12px;
-        Icon {
-            source: Icons.folder;
-            size: 20px;
-            y: (parent.height - self.height) / 2;
-        }
-        VerticalLayout {
-            horizontal-stretch: 1;
-            alignment: center;
-            Mono {
-                text: pin.path;
-                overflow: elide;
-            }
-            BodySm {
-                text: pin.email;
-                color: Theme.text-tertiary;
-                overflow: elide;
-            }
-        }
-        MonoSm {
-            text: pin.size;
-            color: Theme.text-secondary;
-        }
-        VerticalLayout {
-            min-width: 112px;
-            spacing: 6px;
-            alignment: center;
-            HorizontalLayout {
-                alignment: end;
-                if pin.ready: Badge {
-                    tone: "success";
-                    text: @tr("Disponível");
-                }
-                if !pin.ready: Badge {
-                    tone: "info";
-                    spinning: true;
-                    text: @tr("Baixando {0}", pin.percent);
-                }
-            }
-            if !pin.ready: MeterTrack {
-                ratio: pin.ratio;
-                thin: true;
-                label: pin.path;
-            }
-        }
-        Button {
-            kind: "ghost";
+    height: 56px;
+    ListRow {
+        width: parent.width;
+        title: pin.name;
+        subtitle: (pin.place != "" ? pin.place + " · " : "")
+            + (pin.ready ? @tr("pronta para usar sem internet") : @tr("baixando, {0}", pin.percent));
+        side: pin.size;
+        IconButton {
             size: "sm";
-            text: @tr("Remover");
+            icon: Icons.trash;
             tooltip: @tr("Remover {0} do offline", pin.path);
             y: (parent.height - self.height) / 2;
             clicked => { App.remove-pin(pin.email, pin.path); }
+        }
+    }
+    if pin.ready: FileTile {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        kind: "folder";
+    }
+    if !pin.ready: Ring {
+        x: 1px;
+        y: (parent.height - self.height) / 2;
+        ratio: pin.ratio;
+        label: pin.name;
+    }
+}
+
+component DiskUse {
+    Rectangle {
+        border-radius: Theme.radius-lg;
+        background: Theme.surface-raised;
+    }
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        HorizontalLayout {
+            alignment: start;
+            spacing: 6px;
+            Title {
+                text: App.disk-total;
+                font-size: 26px;
+            }
+            BodySm {
+                text: @tr("usados neste computador");
+                font-size: 15px;
+                color: Theme.text-secondary;
+            }
+        }
+        bar := Rectangle {
+            height: 20px;
+            border-radius: 5px;
+            clip: true;
+            background: Theme.border-default;
+            accessible-role: image;
+            accessible-label: @tr("{0} do seu Drive estão neste computador", App.disk-total);
+            Rectangle {
+                x: 0;
+                width: parent.width * App.offline-ratio;
+                background: Theme.accent-text;
+            }
+            Rectangle {
+                x: parent.width * App.offline-ratio;
+                width: parent.width * App.recent-ratio;
+                background: Theme.accent-border;
+            }
+        }
+        HorizontalLayout {
+            spacing: 20px;
+            Key {
+                swatch: Theme.accent-text;
+                value: App.offline-total;
+                text: @tr("pastas offline");
+            }
+            Key {
+                swatch: Theme.accent-border;
+                value: App.cache-used;
+                text: @tr("abertos há pouco, de até {0}", App.cache-limit);
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            TextLink {
+                text: @tr("Mudar o limite");
+                y: (parent.height - self.height) / 2;
+                clicked => { App.navigate("settings"); }
+            }
         }
     }
 }
@@ -75,79 +106,30 @@ component PinRow {
 export component OfflineScreen {
     ScrollView {
         VerticalLayout {
-            padding: 24px;
+            padding: 28px;
             spacing: 16px;
             alignment: start;
             PageHead {
-                title: @tr("Pastas offline");
-                lead: @tr("Pastas marcadas aqui ficam inteiras no disco e nunca saem do cache.");
+                title: @tr("Sempre neste computador");
                 Button {
                     kind: "primary";
                     icon: Icons.plus;
-                    text: @tr("Adicionar pasta…");
+                    text: @tr("Escolher pastas");
                     enabled: App.accounts.length > 0;
                     clicked => { App.open-pins-dialog(); }
                 }
             }
-            Panel {
-                title: @tr("Uso do disco");
-                VerticalLayout {
-                    spacing: 16px;
-                    HorizontalLayout {
-                        spacing: 24px;
-                        Meter {
-                            label: @tr("Offline");
-                            value: App.offline-total;
-                            ratio: App.offline-ratio;
-                            tone: "success";
-                            horizontal-stretch: 1;
-                        }
-                        Meter {
-                            label: @tr("Cache");
-                            value: @tr("{0} de {1}", App.cache-used, App.cache-limit);
-                            ratio: App.cache-ratio;
-                            tone: App.cache-over ? "warning" : "accent";
-                            horizontal-stretch: 1;
-                        }
-                    }
-                    HorizontalLayout {
-                        spacing: 4px;
-                        alignment: start;
-                        BodySm {
-                            text: @tr("O limite do cache está em");
-                            color: Theme.text-tertiary;
-                        }
-                        TextLink {
-                            text: @tr("Preferências");
-                            clicked => { App.navigate("settings"); }
-                        }
-                    }
+            DiskUse { }
+            if App.pins.length > 0: VerticalLayout {
+                spacing: 2px;
+                for pin in App.pins: PinRow {
+                    pin: pin;
                 }
             }
-            Panel {
-                title: @tr("Pastas");
-                meta: App.pins.length > 0 ? @tr("{n} pasta" | "{n} pastas" % App.pins.length) : "";
-                flush: true;
-                if App.pins.length > 0: VerticalLayout {
-                    Divider { }
-                    for pin[index] in App.pins: VerticalLayout {
-                        if index > 0: Divider { }
-                        PinRow {
-                            pin: pin;
-                        }
-                    }
-                }
-                if App.pins.length == 0: EmptyState {
-                    icon: Icons.hard-drive-download;
-                    title: @tr("Nenhuma pasta offline");
-                    text: @tr("Tudo é baixado sob demanda. Marque pastas para tê-las sempre no disco.");
-                    Button {
-                        icon: Icons.plus;
-                        text: @tr("Adicionar pasta…");
-                        enabled: App.accounts.length > 0;
-                        clicked => { App.open-pins-dialog(); }
-                    }
-                }
+            if App.pins.length == 0: EmptyState {
+                icon: Icons.hard-drive-download;
+                title: @tr("Nenhuma pasta offline");
+                text: @tr("As pastas que você escolher ficam inteiras no disco e abrem sem internet.");
             }
         }
     }
