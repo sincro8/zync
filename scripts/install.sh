@@ -29,7 +29,8 @@ warn() { printf 'aviso: %s\n' "$*" >&2; }
 step "Conferindo o sistema"
 command -v fusermount3 >/dev/null || { echo "falta o fusermount3 (pacote fuse3)" >&2; exit 1; }
 command -v systemctl >/dev/null || { echo "falta o systemd" >&2; exit 1; }
-busctl --user list 2>/dev/null | grep -q org.freedesktop.secrets \
+# Not grep -q: it stops reading early, and pipefail would take the SIGPIPE for "not found".
+busctl --user list 2>/dev/null | grep org.freedesktop.secrets >/dev/null \
     || warn "nenhum Secret Service na sessão: os tokens vão para um arquivo 0600 em $config_home/zync/tokens"
 
 if [ "$build" = 1 ]; then

@@ -2,6 +2,11 @@
 
 As mudanças de cada versão do Zync. Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões no [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançada]
+
+### Corrigido
+- `scripts/install.sh` não avisa mais que falta um cofre de senhas quando ele existe.
+
 ## [0.1.0-alpha.2] — 2026-12-30
 
 ### Adicionado
