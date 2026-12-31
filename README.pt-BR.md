@@ -167,6 +167,8 @@ Comece por [docs/](docs/README.md), que traz a arquitetura, as convenções e as
 
 ## Licença
 
+Veja também a [Política de Privacidade](PRIVACY.md#política-de-privacidade-do-zync) e os [Termos de Serviço](TERMS.md#termos-de-serviço-do-zync).
+
 Criado por **Thiago Braga Marins Araujo**. Copyright © 2026 Sincro8.
 
 O Zync é software livre: você pode redistribuí-lo e modificá-lo sob os termos da GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior, publicada pela Free Software Foundation (`GPL-3.0-or-later`). Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**. O texto completo está em [`LICENSE`](LICENSE).

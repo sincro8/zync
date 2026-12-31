@@ -164,6 +164,8 @@ The technical documentation, in [docs/](docs/README.md), is in Portuguese.
 
 ## License
 
+See also the [Privacy Policy](PRIVACY.md) and the [Terms of Service](TERMS.md).
+
 Created by **Thiago Braga Marins Araujo**. Copyright © 2026 Sincro8.
 
 Zync is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, as published by the Free Software Foundation (`GPL-3.0-or-later`). It is distributed in the hope that it will be useful, but **without any warranty**. See [`LICENSE`](LICENSE) for the full text.

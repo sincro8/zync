@@ -25,6 +25,7 @@ Produto da Sincro8 (mesma casa do Sentinnel). Autor/dono: Thiago Braga Marins Ar
 AGENTS.md                 # este arquivo
 CLAUDE.md                 # importa AGENTS.md (Claude Code)
 AUTHORS                   # autoria
+PRIVACY.md, TERMS.md      # política de privacidade e termos (en + pt-BR); mude junto com o que o app acessa ou guarda
 README.md                 # para o usuário final, em inglês: instalação, uso, problemas
 README.pt-BR.md           # o mesmo em português; mude os dois juntos
 CHANGELOG.md, LICENSE     # versões; GPL-3.0-or-later (ADR 0015)

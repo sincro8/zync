@@ -65,7 +65,7 @@ Crate: `oauth2 = "5"` com `reqwest` como cliente HTTP (`oauth2::reqwest`), `Pkce
 - Preferência: **Secret Service** via `keyring = "4"` (backend padrão `zbus-secret-service`). No KDE Plasma 6, o KWallet expõe `org.freedesktop.secrets`. Entrada: service `zync`, user `<email>`, segredo = JSON `{refresh_token, access_token, expires_at}`.
 - Fallback: `~/.config/zync/tokens/<email>.json` com permissão `0600`, usado quando o Secret Service não responde (sessão sem cofre, SSH). O daemon registra `warn` e a UI mostra um aviso em Contas.
 - Refresh: `AuthProvider::token()` renova quando faltam < 60 s para expirar, com `Mutex` para evitar renovações simultâneas. Em `invalid_grant` (token revogado, expirado após 7 dias em Testing, senha alterada), a conta entra em `needs_reauth` e a UI mostra "Reautenticar".
-- Logout/remover conta: chama `https://oauth2.googleapis.com/revoke?token=<refresh_token>` (melhor esforço) e apaga a entrada.
+- Logout/remover conta: apaga a entrada do cofre. O acesso **não** é revogado no Google (ainda não implementado): o usuário faz isso em https://myaccount.google.com/connections.
 
 ## 4. Testes
 
