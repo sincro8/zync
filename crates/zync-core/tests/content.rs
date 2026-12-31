@@ -189,15 +189,18 @@ async fn a_read_across_chunks_is_one_request_and_eof_is_clamped() {
 async fn concurrent_reads_of_one_chunk_share_the_download() {
     let fx = Fixture::new(Duration::from_millis(200)).await;
     let cache = fx.content_store();
+    // Gaps between the reads: back-to-back ones that happen to run in order are a sequential
+    // scan, and the readahead would rightly download the next chunks too.
+    const STRIDE: usize = 8192;
     let reads: Vec<_> = (0..8)
         .map(|i| {
             let cache = cache.clone();
-            tokio::spawn(async move { cache.read(&big("md5:a"), i * 4096, 4096).await })
+            tokio::spawn(async move { cache.read(&big("md5:a"), i * STRIDE as u64, 4096).await })
         })
         .collect();
     for (i, read) in reads.into_iter().enumerate() {
         let bytes = read.await.unwrap().unwrap();
-        assert_eq!(bytes, fx.data[i * 4096..(i + 1) * 4096]);
+        assert_eq!(bytes, fx.data[i * STRIDE..i * STRIDE + 4096]);
     }
     assert_eq!(fx.ranges().await, [range_header(0, 0)]);
 }
