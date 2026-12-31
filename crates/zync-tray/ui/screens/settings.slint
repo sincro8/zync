@@ -1,6 +1,6 @@
 // #settings — preferences for every account (docs/04-prototipo.md).
 
-import { AboutSlint, ScrollView } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
 import { App } from "../state.slint";
@@ -133,48 +133,39 @@ export component SettingsScreen {
             }
             Group {
                 title: @tr("Sobre");
-                HorizontalLayout {
+                VerticalLayout {
                     padding-top: 8px;
-                    spacing: 24px;
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        alignment: start;
-                        spacing: 6px;
-                        Body {
-                            text: "Zync " + App.version;
-                            font-weight: 500;
-                        }
-                        BodySm {
-                            text: @tr("© 2026 Sincro8. Software livre, sem garantia, sob a GPL-3.0 ou posterior.");
-                            color: Theme.text-tertiary;
-                            wrap: word-wrap;
-                        }
-                        BodySm {
-                            text: @tr("Criado por Thiago Braga Marins Araujo.");
-                            color: Theme.text-tertiary;
-                        }
-                        HorizontalLayout {
-                            padding-top: 4px;
-                            spacing: 16px;
-                            alignment: start;
-                            TextLink {
-                                text: @tr("Ver logs");
-                                clicked => { App.open-logs(); }
-                            }
-                            TextLink {
-                                text: @tr("Licenças de terceiros");
-                                clicked => { App.open-licenses(); }
-                            }
-                            TextLink {
-                                text: @tr("Reportar problema");
-                                clicked => { App.report-problem(); }
-                            }
-                        }
+                    alignment: start;
+                    spacing: 6px;
+                    Body {
+                        text: "Zync " + App.version;
+                        font-weight: 500;
                     }
-                    // Slint attribution: optional under the GPL (ADR 0015), kept as a courtesy.
-                    AboutSlint {
-                        width: 160px;
-                        height: 92px;
+                    BodySm {
+                        text: @tr("© 2026 Sincro8. Software livre, sem garantia, sob a GPL-3.0 ou posterior.");
+                        color: Theme.text-tertiary;
+                        wrap: word-wrap;
+                    }
+                    BodySm {
+                        text: @tr("Criado por Thiago Braga Marins Araujo.");
+                        color: Theme.text-tertiary;
+                    }
+                    HorizontalLayout {
+                        padding-top: 4px;
+                        spacing: 16px;
+                        alignment: start;
+                        TextLink {
+                            text: @tr("Ver logs");
+                            clicked => { App.open-logs(); }
+                        }
+                        TextLink {
+                            text: @tr("Licenças de terceiros");
+                            clicked => { App.open-licenses(); }
+                        }
+                        TextLink {
+                            text: @tr("Reportar problema");
+                            clicked => { App.report-problem(); }
+                        }
                     }
                 }
             }
