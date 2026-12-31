@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Google Docs shortcuts the mount shows (.gdoc and the like): small JSON files with the
+     document's URL, opened by zync-open.desktop (`zync open`). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/vnd.google-apps.document">
+    <comment>Google Docs document</comment>
+    <comment xml:lang="pt_BR">Documento do Google Docs</comment>
+    <comment xml:lang="es">Documento de Google Docs</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.gdoc"/>
+  </mime-type>
+  <mime-type type="application/vnd.google-apps.spreadsheet">
+    <comment>Google Sheets spreadsheet</comment>
+    <comment xml:lang="pt_BR">Planilha do Google Sheets</comment>
+    <comment xml:lang="es">Hoja de cálculo de Google</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="x-office-spreadsheet"/>
+    <glob pattern="*.gsheet"/>
+  </mime-type>
+  <mime-type type="application/vnd.google-apps.presentation">
+    <comment>Google Slides presentation</comment>
+    <comment xml:lang="pt_BR">Apresentação do Google Slides</comment>
+    <comment xml:lang="es">Presentación de Google</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="x-office-presentation"/>
+    <glob pattern="*.gslides"/>
+  </mime-type>
+  <mime-type type="application/vnd.google-apps.drawing">
+    <comment>Google Drawings drawing</comment>
+    <comment xml:lang="pt_BR">Desenho do Google Desenhos</comment>
+    <comment xml:lang="es">Dibujo de Google</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="image-x-generic"/>
+    <glob pattern="*.gdraw"/>
+  </mime-type>
+  <mime-type type="application/vnd.google-apps.form">
+    <comment>Google Forms form</comment>
+    <comment xml:lang="pt_BR">Formulário do Google Forms</comment>
+    <comment xml:lang="es">Formulario de Google</comment>
+    <sub-class-of type="application/json"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.gform"/>
+  </mime-type>
+</mime-info>

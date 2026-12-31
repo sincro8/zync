@@ -1,0 +1,172 @@
+// Dialogs: remove an account, add offline folders (docs/04-prototipo.md).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { App, FolderItem } from "../state.slint";
+import { Badge, Body, BodySm, Icon, MonoSm, Spinner } from "../components/basics.slint";
+import { Button, Checkbox, Segmented } from "../components/controls.slint";
+import { Dialog } from "../components/containers.slint";
+
+component DialogFoot {
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 16px;
+        padding-bottom: 24px;
+        spacing: 8px;
+        alignment: end;
+        @children
+    }
+}
+
+export component RemoveDialog inherits Dialog {
+    title: @tr("Remover {0}?", App.dialog-email);
+    description: @tr("A pasta é desmontada e o cache local ({0}) é apagado. Nada muda no seu Google Drive.", App.dialog-cache);
+    close => { App.dialog = ""; }
+    init => { cancel.focus(); }
+    DialogFoot {
+        cancel := Button {
+            text: @tr("Cancelar");
+            clicked => { App.dialog = ""; }
+        }
+        Button {
+            kind: "danger";
+            icon: Icons.trash;
+            text: @tr("Remover conta");
+            clicked => {
+                App.remove-account(App.dialog-email);
+                App.dialog = "";
+            }
+        }
+    }
+}
+
+component FolderRow {
+    in property <FolderItem> folder;
+    in property <int> index;
+    height: 36px;
+    touch := TouchArea { }
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        background: touch.has-hover ? Theme.surface-hover : transparent;
+    }
+    HorizontalLayout {
+        padding-left: folder.depth * 22px;
+        padding-right: 8px;
+        spacing: 4px;
+        Rectangle {
+            width: 28px;
+            if folder.loading: Spinner {
+                tint: Theme.text-secondary;
+            }
+            if !folder.loading && !folder.leaf: Image {
+                width: 16px;
+                height: 16px;
+                source: Icons.chevron-right;
+                colorize: toggle.has-hover ? Theme.text-primary : Theme.text-secondary;
+                transform-rotation: folder.expanded ? 90deg : 0deg;
+                animate transform-rotation { duration: Theme.duration-base; }
+            }
+            toggle := TouchArea {
+                enabled: !folder.leaf;
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: @tr("Subpastas de {0}", folder.name);
+                clicked => { App.toggle-folder(index); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            horizontal-stretch: 1;
+            if !folder.top: Checkbox {
+                checked: folder.checked || folder.pinned;
+                enabled: !folder.pinned;
+                label: folder.name;
+                y: (parent.height - self.height) / 2;
+                toggled(on) => { App.check-folder(index, on); }
+            }
+            Icon {
+                source: folder.top && folder.path == "Shared drives" ? Icons.users
+                    : folder.top ? Icons.hard-drive : Icons.folder;
+                size: 16px;
+                y: (parent.height - self.height) / 2;
+            }
+            Body {
+                text: folder.name;
+                font-weight: folder.top ? 500 : 400;
+                color: folder.pinned ? Theme.text-secondary : Theme.text-primary;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            if folder.pinned: Badge {
+                tone: "success";
+                text: @tr("já offline");
+                y: (parent.height - self.height) / 2;
+            }
+        }
+        if !folder.top: MonoSm {
+            text: folder.size;
+            color: Theme.text-tertiary;
+        }
+    }
+}
+
+export component PinsDialog inherits Dialog {
+    title: @tr("Adicionar pasta offline");
+    description: @tr("As pastas marcadas são baixadas inteiras e ficam disponíveis sem rede.");
+    close => { App.dialog = ""; }
+    VerticalLayout {
+        if App.accounts.length > 1: HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 16px;
+            alignment: start;
+            Segmented {
+                label: @tr("Conta");
+                labels: App.account-labels;
+                current <=> App.dialog-account;
+                changed(index) => { App.pins-account-changed(index); }
+            }
+        }
+        ScrollView {
+            min-height: 200px;
+            preferred-height: 330px;
+            max-height: 330px;
+            VerticalLayout {
+                padding-left: 24px;
+                padding-right: 24px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+                spacing: 2px;
+                for folder[index] in App.folders: FolderRow {
+                    folder: folder;
+                    index: index;
+                }
+            }
+        }
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 16px;
+            padding-bottom: 24px;
+            spacing: 8px;
+            BodySm {
+                text: App.pins-selected > 0 ? @tr("Vai ocupar cerca de {0}", App.pins-estimate) : @tr("Nenhuma pasta nova marcada");
+                color: Theme.text-secondary;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            Button {
+                text: @tr("Cancelar");
+                clicked => { App.dialog = ""; }
+            }
+            Button {
+                kind: "primary";
+                text: @tr("Adicionar");
+                enabled: App.pins-selected > 0;
+                clicked => { App.add-pins(); }
+            }
+        }
+    }
+}

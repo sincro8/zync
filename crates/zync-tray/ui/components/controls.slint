@@ -1,0 +1,549 @@
+// Controls of the design system: buttons, text link, switch, checkbox, radio, segmented,
+// text field and select. Focus rings show only for keyboard focus (like :focus-visible).
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { Body, BodySm, BodyLg, Icon, Spinner } from "basics.slint";
+
+/// 2px ring, 2px away from the control.
+component FocusRing inherits Rectangle {
+    in property <length> radius: Theme.radius-sm;
+    in property <length> target-width;
+    in property <length> target-height;
+    x: -4px;
+    y: -4px;
+    width: target-width + 8px;
+    height: target-height + 8px;
+    border-radius: radius + 4px;
+    border-width: 2px;
+    border-color: Theme.focus-ring;
+    background: transparent;
+}
+
+/// Primary (one per area), secondary, ghost or danger; sm 28, md 36, lg 44. Busy keeps the
+/// label and shows a spinner. `google` adds the white G tile of "Entrar com o Google".
+export component Button {
+    in property <string> text;
+    in property <image> icon;
+    in property <string> kind: "secondary";
+    in property <string> size: "md";
+    in property <bool> enabled: true;
+    in property <bool> busy: false;
+    in property <bool> google: false;
+    in property <bool> icon-only: false;
+    in property <string> tooltip;
+    callback clicked;
+    property <bool> disabled: !enabled || busy;
+    property <bool> keyboard-focus: false;
+    property <bool> hovered: touch.has-hover && !disabled;
+    property <length> h: size == "sm" ? 28px : size == "lg" ? 44px : Theme.control-height;
+    property <color> bg: !enabled && !busy ? Theme.surface-raised
+        : kind == "primary" ? (hovered ? Theme.accent-solid-hover : Theme.accent-solid)
+        : kind == "danger" ? (hovered ? Theme.danger-solid.darker(0.14) : Theme.danger-solid)
+        : kind == "secondary" ? (hovered ? Theme.surface-hover : Theme.surface-default)
+        : (hovered ? Theme.surface-hover : transparent);
+    property <color> fg: !enabled && !busy ? Theme.text-disabled
+        : kind == "primary" ? Theme.accent-on-solid
+        : kind == "danger" ? Theme.danger-on-solid
+        : kind == "ghost" ? (hovered ? Theme.text-primary : Theme.text-secondary)
+        : Theme.text-primary;
+    min-height: h;
+    max-height: h;
+    min-width: icon-only ? h : content.min-width;
+    preferred-width: icon-only ? h : content.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: button;
+    accessible-label: icon-only ? tooltip : text;
+    accessible-enabled: !disabled;
+    accessible-action-default => { if !disabled { root.clicked(); } }
+    forward-focus: focus;
+
+    if keyboard-focus && focus.has-focus: FocusRing { target-width: root.width; target-height: root.height; }
+    face := Rectangle {
+        y: touch.pressed && !disabled ? 1px : 0;
+        background: bg;
+        border-radius: Theme.radius-sm;
+        border-width: kind == "secondary" || (!enabled && !busy) ? 1px : 0;
+        border-color: !enabled && !busy ? Theme.border-subtle
+            : hovered ? Theme.border-strong : Theme.border-default;
+        animate background { duration: Theme.duration-fast; }
+        content := HorizontalLayout {
+            padding-left: icon-only ? 0 : size == "sm" ? 10px : size == "lg" ? 18px : Theme.control-padding-x;
+            padding-right: self.padding-left;
+            spacing: size == "sm" ? 6px : size == "lg" ? 10px : 8px;
+            alignment: center;
+            if busy: Spinner {
+                tint: fg;
+                y: (parent.height - self.height) / 2;
+            }
+            if google && !busy: Rectangle {
+                width: 20px;
+                height: 20px;
+                y: (parent.height - self.height) / 2;
+                border-radius: Theme.radius-xs;
+                background: white;
+                Image {
+                    width: 14px;
+                    height: 14px;
+                    source: @image-url("../brand/google-g.svg");
+                }
+            }
+            if !busy && !google && icon.width > 0: Icon {
+                source: icon;
+                size: icon-only ? 18px : 16px;
+                tint: fg;
+                y: (parent.height - self.height) / 2;
+            }
+            if !icon-only: Text {
+                text: root.text;
+                color: fg;
+                font-family: Theme.font-sans;
+                font-size: size == "sm" ? Theme.type-body-sm-size : size == "lg" ? Theme.type-body-lg-size : Theme.type-body-size;
+                font-weight: 500;
+                vertical-alignment: center;
+            }
+        }
+    }
+    touch := TouchArea {
+        enabled: !disabled;
+        mouse-cursor: disabled ? default : pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        enabled: !disabled;
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+/// Square ghost button with an icon, 36×36 (28 small), labelled for screen readers.
+export component IconButton inherits Button {
+    kind: "ghost";
+    icon-only: true;
+}
+
+/// Accent, underlined, body-sm 500.
+export component TextLink {
+    in property <string> text;
+    callback clicked;
+    property <bool> keyboard-focus: false;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { root.clicked(); }
+    horizontal-stretch: 0;
+    forward-focus: focus;
+    min-height: label.preferred-height;
+    if keyboard-focus && focus.has-focus: FocusRing { radius: 2px; target-width: root.width; target-height: root.height; }
+    label := BodySm {
+        text: root.text;
+        color: Theme.accent-text;
+        font-weight: 500;
+    }
+    Rectangle {
+        y: label.y + label.height - 2px;
+        height: touch.has-hover ? 2px : 1px;
+        background: Theme.accent-text;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" { root.clicked(); return accept; }
+            reject
+        }
+    }
+}
+
+/// 36×20 switch with its label; on: accent.
+export component Switch {
+    in-out property <bool> checked;
+    in property <string> text;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    property <bool> keyboard-focus: false;
+    accessible-role: switch;
+    accessible-label: text;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-action-default => { toggle(); }
+    forward-focus: focus;
+    function toggle() {
+        if enabled {
+            checked = !checked;
+            toggled(checked);
+        }
+    }
+    min-height: 24px;
+    HorizontalLayout {
+        spacing: 10px;
+        track := Rectangle {
+            width: 36px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 10px;
+            background: checked ? Theme.accent-solid : Theme.surface-raised;
+            border-width: 1px;
+            border-color: checked ? Theme.accent-solid : Theme.border-strong;
+            animate background, border-color { duration: Theme.duration-base; }
+            if keyboard-focus && focus.has-focus: FocusRing { radius: 10px; target-width: 36px; target-height: 20px; }
+            Rectangle {
+                x: checked ? 18px : 2px;
+                y: 2px;
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                background: checked ? Theme.accent-on-solid : Theme.text-secondary;
+                animate x { duration: Theme.duration-base; easing: cubic-bezier(0.3, 0, 0, 1.15); }
+            }
+        }
+        Body {
+            text: root.text;
+            color: enabled ? Theme.text-primary : Theme.text-disabled;
+            wrap: word-wrap;
+        }
+    }
+    TouchArea {
+        enabled: enabled;
+        mouse-cursor: pointer;
+        clicked => { toggle(); }
+    }
+    focus := FocusScope {
+        enabled: enabled;
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" { toggle(); return accept; }
+            reject
+        }
+    }
+}
+
+/// 16px box in accent when checked; an optional label after it.
+export component Checkbox {
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback toggled(bool);
+    property <bool> keyboard-focus: false;
+    accessible-role: checkbox;
+    accessible-label: label;
+    accessible-checkable: true;
+    accessible-checked: checked;
+    accessible-enabled: enabled;
+    accessible-action-default => { toggle(); }
+    forward-focus: focus;
+    function toggle() {
+        if enabled {
+            checked = !checked;
+            toggled(checked);
+        }
+    }
+    width: 16px;
+    height: 16px;
+    if keyboard-focus && focus.has-focus: FocusRing { radius: 3px; target-width: 16px; target-height: 16px; }
+    Rectangle {
+        border-radius: 3px;
+        background: checked ? (enabled ? Theme.accent-solid : Theme.text-disabled) : Theme.surface-inset;
+        border-width: checked ? 0 : 1px;
+        border-color: enabled ? Theme.border-strong : Theme.border-subtle;
+        if checked: Icon {
+            source: Icons.check;
+            size: 12px;
+            tint: Theme.accent-on-solid;
+        }
+    }
+    TouchArea {
+        enabled: enabled;
+        mouse-cursor: pointer;
+        clicked => { toggle(); }
+    }
+    focus := FocusScope {
+        enabled: enabled;
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " { toggle(); return accept; }
+            reject
+        }
+    }
+}
+
+/// A radio with its label; the group decides which one is selected.
+export component Radio {
+    in property <bool> selected;
+    in property <string> text;
+    callback chosen;
+    property <bool> keyboard-focus: false;
+    accessible-role: radio-button;
+    accessible-label: text;
+    accessible-checkable: true;
+    accessible-checked: selected;
+    accessible-action-default => { chosen(); }
+    forward-focus: focus;
+    min-height: 24px;
+    HorizontalLayout {
+        spacing: 8px;
+        Rectangle {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 8px;
+            background: Theme.surface-inset;
+            border-width: selected ? 5px : 1px;
+            border-color: selected ? Theme.accent-solid : Theme.border-strong;
+            if keyboard-focus && focus.has-focus: FocusRing { radius: 8px; target-width: 16px; target-height: 16px; }
+        }
+        Body {
+            text: root.text;
+            wrap: word-wrap;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { chosen(); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " { chosen(); return accept; }
+            reject
+        }
+    }
+}
+
+/// Radio segments on surface-raised; the active one on surface-overlay in 600. Arrows move.
+export component Segmented {
+    in property <[string]> labels;
+    in property <[string]> tooltips;
+    in-out property <int> current;
+    in property <string> label;
+    callback changed(int);
+    property <bool> keyboard-focus: false;
+    accessible-role: tab-list;
+    accessible-label: label;
+    forward-focus: focus;
+    horizontal-stretch: 0;
+    height: Theme.control-height;
+    function pick(index: int) {
+        if index >= 0 && index < labels.length && index != current {
+            current = index;
+            changed(index);
+        }
+    }
+    Rectangle {
+        background: Theme.surface-raised;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        if keyboard-focus && focus.has-focus: FocusRing { target-width: root.width; target-height: root.height; }
+        HorizontalLayout {
+            padding: 2px;
+            spacing: 2px;
+            for item[index] in labels: Rectangle {
+                property <bool> active: index == current;
+                background: active ? Theme.surface-overlay : transparent;
+                border-radius: Theme.radius-xs;
+                border-width: active ? 1px : 0;
+                border-color: Theme.border-default;
+                accessible-role: tab;
+                accessible-label: item;
+                accessible-item-selected: active;
+                accessible-action-default => { pick(index); }
+                animate background { duration: Theme.duration-fast; }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    BodySm {
+                        text: item;
+                        color: active || seg-touch.has-hover ? Theme.text-primary : Theme.text-secondary;
+                        font-weight: active ? 600 : 500;
+                        overflow: elide;
+                    }
+                }
+                seg-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { pick(index); }
+                }
+            }
+        }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == Key.RightArrow || event.text == Key.DownArrow { pick(current + 1); return accept; }
+            if event.text == Key.LeftArrow || event.text == Key.UpArrow { pick(current - 1); return accept; }
+            reject
+        }
+    }
+}
+
+/// Field on surface-inset with a strong border; mono for paths; invalid shows danger.
+export component TextField {
+    in-out property <string> text;
+    in property <bool> mono: false;
+    in property <bool> invalid: false;
+    in property <bool> read-only: false;
+    in property <string> label;
+    in property <InputType> input-type: InputType.text;
+    callback edited(string);
+    callback accepted(string);
+    accessible-role: text-input;
+    accessible-label: label;
+    accessible-value: text;
+    forward-focus: input;
+    height: Theme.control-height;
+    horizontal-stretch: 1;
+    Rectangle {
+        background: Theme.surface-inset;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: invalid ? Theme.danger-text
+            : input.has-focus ? Theme.focus-ring
+            : field-touch.has-hover ? Theme.text-tertiary : Theme.border-strong;
+        animate border-color { duration: Theme.duration-fast; }
+        field-touch := TouchArea { mouse-cursor: MouseCursor.text; }
+        input := TextInput {
+            x: 12px;
+            width: parent.width - 24px;
+            text <=> root.text;
+            read-only: read-only;
+            input-type: input-type;
+            color: read-only ? Theme.text-secondary : Theme.text-primary;
+            selection-background-color: Theme.accent-subtle-hover;
+            selection-foreground-color: Theme.text-primary;
+            font-family: mono ? Theme.font-mono : Theme.font-sans;
+            font-size: mono ? Theme.type-mono-size : Theme.type-body-size;
+            vertical-alignment: center;
+            single-line: true;
+            edited => { root.edited(self.text); }
+            accepted => { root.accepted(self.text); }
+        }
+    }
+}
+
+/// A button that shows the current option and opens the list below it.
+export component Select {
+    in property <[string]> options;
+    in-out property <int> current;
+    in property <string> label;
+    in property <bool> compact: false;
+    in property <image> lead-icon;
+    callback changed(int);
+    property <bool> keyboard-focus: false;
+    accessible-role: combobox;
+    accessible-label: label;
+    accessible-value: current >= 0 && current < options.length ? options[current] : "";
+    accessible-action-default => { popup.show(); }
+    forward-focus: focus;
+    height: compact ? 32px : Theme.control-height;
+    function pick(index: int) {
+        if index >= 0 && index < options.length && index != current {
+            current = index;
+            changed(index);
+        }
+    }
+    if keyboard-focus && focus.has-focus: FocusRing { target-width: root.width; target-height: root.height; }
+    Rectangle {
+        background: compact ? (touch.has-hover ? Theme.surface-hover : transparent) : Theme.surface-inset;
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: compact ? (touch.has-hover ? Theme.border-strong : Theme.border-default)
+            : touch.has-hover ? Theme.text-tertiary : Theme.border-strong;
+        HorizontalLayout {
+            padding-left: lead-icon.width > 0 ? 10px : 12px;
+            padding-right: 10px;
+            spacing: 8px;
+            if lead-icon.width > 0: Icon {
+                source: lead-icon;
+                size: 16px;
+                tint: Theme.text-tertiary;
+                y: (parent.height - self.height) / 2;
+            }
+            Text {
+                text: current >= 0 && current < options.length ? options[current] : "";
+                color: compact && !touch.has-hover ? Theme.text-secondary : Theme.text-primary;
+                font-family: Theme.font-sans;
+                font-size: compact ? Theme.type-body-sm-size : Theme.type-body-size;
+                font-weight: compact ? 500 : 400;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+            Icon {
+                source: Icons.chevron-down;
+                size: 16px;
+                tint: Theme.text-tertiary;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { popup.show(); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == Key.DownArrow { pick(current + 1); return accept; }
+            if event.text == Key.UpArrow { pick(current - 1); return accept; }
+            if event.text == " " || event.text == "\n" { popup.show(); return accept; }
+            reject
+        }
+    }
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: max(root.width, 180px);
+        Rectangle {
+            background: Theme.surface-overlay;
+            border-radius: Theme.radius-md;
+            border-width: 1px;
+            border-color: Theme.border-default;
+            drop-shadow-offset-y: Theme.shadow-offset-y / 2;
+            drop-shadow-blur: Theme.shadow-blur / 2;
+            drop-shadow-color: Theme.shadow-color;
+            VerticalLayout {
+                padding: 4px;
+                for option[index] in options: Rectangle {
+                    height: 32px;
+                    border-radius: Theme.radius-xs;
+                    background: option-touch.has-hover ? Theme.surface-hover : transparent;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 8px;
+                        Body {
+                            text: option;
+                            font-weight: index == current ? 600 : 400;
+                            horizontal-stretch: 1;
+                        }
+                        if index == current: Icon {
+                            source: Icons.check;
+                            size: 16px;
+                            tint: Theme.accent-text;
+                            y: (parent.height - self.height) / 2;
+                        }
+                    }
+                    option-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { pick(index); }
+                    }
+                }
+            }
+        }
+    }
+}

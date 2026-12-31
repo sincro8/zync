@@ -1,0 +1,12 @@
+// The sun/moon button of the top bar and the login screen.
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { App } from "../state.slint";
+import { IconButton } from "controls.slint";
+
+export component ThemeButton inherits IconButton {
+    icon: Theme.dark ? Icons.sun : Icons.moon;
+    tooltip: Theme.dark ? @tr("Usar tema claro") : @tr("Usar tema escuro");
+    clicked => { App.set-theme(Theme.dark ? 2 : 1); }
+}

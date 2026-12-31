@@ -1,0 +1,262 @@
+// The Zync window: the screens of the approved prototype (docs/design/v1, docs/04-prototipo.md)
+// with real data from the daemon. Login and onboarding have no rail; the rest share the
+// 48px bar and the 200px rail.
+
+import "fonts/Inter-Regular.ttf";
+import "fonts/Inter-Medium.ttf";
+import "fonts/Inter-SemiBold.ttf";
+import "fonts/JetBrainsMono-Regular.otf";
+import "fonts/JetBrainsMono-Medium.otf";
+
+import { Palette } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Icons } from "icons/icons.slint";
+import { App, AccountItem, ActivityItem, FolderItem, PinItem, ToastItem, TransferItem } from "state.slint";
+import { Badge, Body, Icon, MonoSm, TitleSm } from "components/basics.slint";
+import { Button, IconButton } from "components/controls.slint";
+import { NavItem } from "components/containers.slint";
+import { ThemeButton } from "components/theme-button.slint";
+import { AccountsScreen } from "screens/accounts.slint";
+import { ActivityScreen } from "screens/activity.slint";
+import { OfflineScreen } from "screens/offline.slint";
+import { SettingsScreen } from "screens/settings.slint";
+import { LoginScreen } from "screens/login.slint";
+import { OnboardingScreen } from "screens/onboarding.slint";
+import { RemoveDialog, PinsDialog } from "screens/dialogs.slint";
+
+export { App, Theme, AccountItem, ActivityItem, FolderItem, PinItem, ToastItem, TransferItem }
+
+component Brand {
+    in property <bool> large: false;
+    HorizontalLayout {
+        spacing: 10px;
+        Image {
+            width: large ? 32px : 28px;
+            height: self.width;
+            source: @image-url("brand/zync-mark.svg");
+            y: (parent.height - self.height) / 2;
+        }
+        Text {
+            text: "zync";
+            color: Theme.text-primary;
+            font-family: Theme.font-sans;
+            font-size: large ? 22px : 18px;
+            font-weight: 600;
+            letter-spacing: large ? -0.44px : -0.36px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component TopBar {
+    in property <string> title;
+    height: 48px;
+    HorizontalLayout {
+        Rectangle {
+            width: 200px;
+            HorizontalLayout {
+                padding-left: 16px;
+                alignment: start;
+                Brand { }
+            }
+        }
+        TitleSm {
+            text: title;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        HorizontalLayout {
+            padding-right: 6px;
+            alignment: end;
+            ThemeButton {
+                y: (parent.height - self.height) / 2;
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.border-subtle;
+    }
+}
+
+component Rail {
+    width: 200px;
+    Rectangle {
+        background: Theme.bg-subtle;
+        Rectangle {
+            x: parent.width - 1px;
+            width: 1px;
+            background: Theme.border-subtle;
+        }
+        VerticalLayout {
+            padding-top: 12px;
+            padding-bottom: 12px;
+            padding-left: 8px;
+            padding-right: 8px;
+            spacing: 2px;
+            NavItem {
+                text: @tr("Contas");
+                icon: Icons.users;
+                active: App.route == "accounts";
+                clicked => { App.navigate("accounts"); }
+            }
+            NavItem {
+                text: @tr("Atividade");
+                icon: Icons.activity;
+                active: App.route == "activity";
+                clicked => { App.navigate("activity"); }
+            }
+            NavItem {
+                text: @tr("Offline");
+                icon: Icons.hard-drive-download;
+                active: App.route == "offline";
+                clicked => { App.navigate("offline"); }
+            }
+            NavItem {
+                text: @tr("Preferências");
+                icon: Icons.sliders;
+                active: App.route == "settings";
+                clicked => { App.navigate("settings"); }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+            }
+            VerticalLayout {
+                padding-left: 4px;
+                padding-top: 12px;
+                spacing: 8px;
+                alignment: end;
+                HorizontalLayout {
+                    alignment: start;
+                    if !App.daemon-running: Badge {
+                        tone: "danger";
+                        text: @tr("zyncd parado");
+                    }
+                    if App.daemon-running && App.global-state == "syncing": Badge {
+                        tone: "info";
+                        spinning: true;
+                        text: @tr("Sincronizando");
+                    }
+                    if App.daemon-running && App.global-state == "paused": Badge {
+                        tone: "neutral";
+                        text: @tr("Pausado");
+                    }
+                    if App.daemon-running && App.global-state != "syncing" && App.global-state != "paused": Badge {
+                        tone: App.global-state == "error" ? "danger" : "success";
+                        text: App.global-state == "error" ? @tr("Erro") : @tr("Sincronizado");
+                    }
+                }
+                MonoSm {
+                    text: App.version;
+                    color: Theme.text-tertiary;
+                }
+            }
+        }
+    }
+}
+
+component Toasts {
+    VerticalLayout {
+        spacing: 8px;
+        alignment: end;
+        for toast in App.toasts: HorizontalLayout {
+            alignment: end;
+            Rectangle {
+                max-width: 440px;
+                background: Theme.surface-overlay;
+                border-radius: Theme.radius-md;
+                border-width: 1px;
+                border-color: Theme.border-default;
+                drop-shadow-offset-y: Theme.shadow-offset-y / 2;
+                drop-shadow-blur: Theme.shadow-blur / 2;
+                drop-shadow-color: Theme.shadow-color;
+                accessible-role: AccessibleRole.text;
+                accessible-label: toast.text;
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 6px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    spacing: 10px;
+                    Icon {
+                        source: toast.tone == "warning" ? Icons.alert-triangle
+                            : toast.tone == "danger" ? Icons.alert-circle
+                            : toast.tone == "info" ? Icons.info : Icons.check-circle;
+                        tint: toast.tone == "warning" ? Theme.warning-text
+                            : toast.tone == "danger" ? Theme.danger-text
+                            : toast.tone == "info" ? Theme.info-text : Theme.success-text;
+                        y: (parent.height - self.height) / 2;
+                    }
+                    Body {
+                        text: toast.text;
+                        wrap: word-wrap;
+                        horizontal-stretch: 1;
+                    }
+                    if toast.action != "": Button {
+                        kind: "ghost";
+                        size: "sm";
+                        text: toast.action;
+                        y: (parent.height - self.height) / 2;
+                        clicked => { App.toast-action(toast.id); }
+                    }
+                    IconButton {
+                        size: "sm";
+                        icon: Icons.x;
+                        tooltip: @tr("Fechar aviso");
+                        y: (parent.height - self.height) / 2;
+                        clicked => { App.dismiss-toast(toast.id); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Zync";
+    icon: @image-url("brand/zync-mark.svg");
+    preferred-width: 960px;
+    preferred-height: 640px;
+    min-width: 820px;
+    min-height: 560px;
+    default-font-family: "Inter";
+    background: Theme.surface-default;
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    changed theme-dark => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+    property <bool> theme-dark: Theme.dark;
+
+    if App.route == "login": LoginScreen {
+        width: parent.width;
+        height: parent.height;
+    }
+    if App.route != "login": VerticalLayout {
+        TopBar {
+            title: App.route == "onboarding" ? @tr("Primeira configuração")
+                : App.route == "activity" ? @tr("Atividade")
+                : App.route == "offline" ? @tr("Pastas offline")
+                : App.route == "settings" ? @tr("Preferências") : @tr("Contas");
+        }
+        HorizontalLayout {
+            if App.route != "onboarding": Rail { }
+            if App.route == "onboarding": OnboardingScreen { }
+            if App.route == "accounts": AccountsScreen { }
+            if App.route == "activity": ActivityScreen { }
+            if App.route == "offline": OfflineScreen { }
+            if App.route == "settings": SettingsScreen { }
+        }
+    }
+    if App.dialog == "remove": RemoveDialog {
+        width: parent.width;
+        height: parent.height;
+    }
+    if App.dialog == "pins": PinsDialog {
+        width: parent.width;
+        height: parent.height;
+    }
+    Toasts {
+        x: parent.width - self.width - 16px;
+        y: parent.height - self.height - 16px;
+        width: min(460px, parent.width - 32px);
+    }
+}

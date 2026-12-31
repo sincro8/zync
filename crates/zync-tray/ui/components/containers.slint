@@ -1,0 +1,344 @@
+// Containers of the design system: card (panel), page head, callout, empty state, navigation
+// item, menu item and dialog.
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { Body, BodySm, Caption, Icon, Title, TitleSm } from "basics.slint";
+
+/// Card: surface-default, border-subtle, radius md; head with title-sm, description (body-sm
+/// secondary) and meta on the right; body padded unless `flush`.
+export component Panel {
+    in property <string> title;
+    in property <string> description;
+    in property <string> meta;
+    in property <bool> flush: false;
+    accessible-role: groupbox;
+    accessible-label: title;
+    Rectangle {
+        background: Theme.surface-default;
+        border-radius: Theme.radius-md;
+        border-width: 1px;
+        border-color: Theme.border-subtle;
+        clip: true;
+        VerticalLayout {
+            if title != "": HorizontalLayout {
+                padding-left: Theme.panel-padding;
+                padding-right: Theme.panel-padding;
+                padding-top: Theme.panel-padding;
+                padding-bottom: 16px;
+                spacing: 12px;
+                VerticalLayout {
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+                    TitleSm {
+                        text: title;
+                        wrap: word-wrap;
+                    }
+                    if description != "": BodySm {
+                        text: description;
+                        color: Theme.text-secondary;
+                        wrap: word-wrap;
+                    }
+                }
+                if meta != "": BodySm {
+                    text: meta;
+                    color: Theme.text-tertiary;
+                    vertical-alignment: top;
+                }
+            }
+            VerticalLayout {
+                padding-left: flush ? 0 : Theme.panel-padding;
+                padding-right: flush ? 0 : Theme.panel-padding;
+                padding-bottom: flush ? 0 : Theme.panel-padding;
+                padding-top: title == "" && !flush ? Theme.panel-padding : 0;
+                @children
+            }
+        }
+    }
+}
+
+/// A 1px divider (rows of a card, menu separators).
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: Theme.border-subtle;
+}
+
+/// Page title (title) and lead (body secondary), with room for an action on the right.
+export component PageHead {
+    in property <string> title;
+    in property <string> lead;
+    HorizontalLayout {
+        spacing: 16px;
+        padding-bottom: 4px;
+        VerticalLayout {
+            spacing: 4px;
+            horizontal-stretch: 1;
+            Title {
+                text: title;
+                accessible-role: AccessibleRole.text;
+            }
+            Body {
+                text: lead;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+            }
+        }
+        @children
+    }
+}
+
+/// Tinted box with an icon: info, success, warning, danger or neutral.
+export component Callout {
+    in property <string> tone: "neutral";
+    in property <image> icon: tone == "danger" ? Icons.alert-circle
+        : tone == "warning" ? Icons.alert-triangle
+        : tone == "success" ? Icons.check-circle : Icons.info;
+    accessible-role: groupbox;
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        background: tone == "info" ? Theme.info-subtle
+            : tone == "success" ? Theme.success-subtle
+            : tone == "warning" ? Theme.warning-subtle
+            : tone == "danger" ? Theme.danger-subtle : Theme.neutral-subtle;
+        border-color: tone == "info" ? Theme.info-border
+            : tone == "success" ? Theme.success-border
+            : tone == "warning" ? Theme.warning-border
+            : tone == "danger" ? Theme.danger-border : Theme.neutral-border;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: start;
+                Icon {
+                    source: root.icon;
+                    tint: tone == "info" ? Theme.info-text
+                        : tone == "success" ? Theme.success-text
+                        : tone == "warning" ? Theme.warning-text
+                        : tone == "danger" ? Theme.danger-text : Theme.neutral-text;
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                horizontal-stretch: 1;
+                @children
+            }
+        }
+    }
+}
+
+/// Icon in a raised circle, title-sm, body-sm secondary and room for an action.
+export component EmptyState {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    VerticalLayout {
+        padding-top: 48px;
+        padding-bottom: 48px;
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 8px;
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: 24px;
+                background: Theme.surface-raised;
+                Icon {
+                    source: root.icon;
+                    size: 22px;
+                }
+            }
+        }
+        TitleSm {
+            text: title;
+            horizontal-alignment: center;
+        }
+        BodySm {
+            text: root.text;
+            color: Theme.text-secondary;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: center;
+            padding-top: 8px;
+            @children
+        }
+    }
+}
+
+/// Rail item: 40px, icon 20 + label; active with accent-subtle and a 3px mark on the left.
+export component NavItem {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> active;
+    callback clicked;
+    property <bool> keyboard-focus: false;
+    accessible-role: tab;
+    accessible-label: text;
+    accessible-item-selected: active;
+    accessible-action-default => { clicked(); }
+    forward-focus: focus;
+    height: 40px;
+    if active: Rectangle {
+        x: -8px;
+        y: 8px;
+        width: 3px;
+        height: parent.height - 16px;
+        border-top-right-radius: 3px;
+        border-bottom-right-radius: 3px;
+        background: Theme.accent-solid;
+    }
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        background: active ? Theme.accent-subtle : touch.has-hover ? Theme.surface-hover : transparent;
+        border-width: keyboard-focus && focus.has-focus ? 2px : 0;
+        border-color: Theme.focus-ring;
+        animate background { duration: Theme.duration-fast; }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 12px;
+            Icon {
+                source: root.icon;
+                size: 20px;
+                tint: active ? Theme.accent-text : touch.has-hover ? Theme.text-primary : Theme.text-secondary;
+                y: (parent.height - self.height) / 2;
+            }
+            Body {
+                text: root.text;
+                font-weight: 500;
+                color: active ? Theme.accent-text : touch.has-hover ? Theme.text-primary : Theme.text-secondary;
+                overflow: elide;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        focus-gained(reason) => { keyboard-focus = reason == FocusReason.tab-navigation; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == "\n" { root.clicked(); return accept; }
+            reject
+        }
+    }
+}
+
+/// Row of a menu: 32px, icon 16 in secondary, danger variant for destructive items.
+export component MenuItem {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> danger: false;
+    in property <bool> chevron: false;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { clicked(); }
+    height: 32px;
+    Rectangle {
+        border-radius: Theme.radius-xs;
+        background: touch.has-hover ? Theme.surface-hover : transparent;
+        HorizontalLayout {
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 10px;
+            if icon.width > 0: Icon {
+                source: root.icon;
+                size: 16px;
+                tint: danger ? Theme.danger-text : Theme.text-secondary;
+                y: (parent.height - self.height) / 2;
+            }
+            Body {
+                text: root.text;
+                color: danger ? Theme.danger-text : Theme.text-primary;
+                horizontal-stretch: 1;
+            }
+            if chevron: Icon {
+                source: Icons.chevron-right;
+                size: 16px;
+                y: (parent.height - self.height) / 2;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+/// The box of a menu (account ⋯): surface-overlay, border-default, radius md, shadow.
+export component MenuBox inherits Rectangle {
+    background: Theme.surface-overlay;
+    border-radius: Theme.radius-md;
+    border-width: 1px;
+    border-color: Theme.border-default;
+    drop-shadow-offset-y: Theme.shadow-offset-y / 2;
+    drop-shadow-blur: Theme.shadow-blur / 2;
+    drop-shadow-color: Theme.shadow-color;
+}
+
+/// Modal dialog over a scrim: 480px, radius lg, surface-overlay. Escape or a click outside
+/// closes it.
+export component Dialog {
+    in property <string> title;
+    in property <string> description;
+    callback close;
+    accessible-role: groupbox;
+    accessible-label: title;
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape { root.close(); return accept; }
+            reject
+        }
+        Rectangle {
+            background: Theme.scrim;
+            TouchArea {
+                clicked => { root.close(); }
+            }
+        }
+        box := Rectangle {
+            width: min(Theme.dialog-width, root.width - 32px);
+            height: min(content.preferred-height, min(520px, root.height - 32px));
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            background: Theme.surface-overlay;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border-default;
+            drop-shadow-offset-y: Theme.shadow-offset-y;
+            drop-shadow-blur: Theme.shadow-blur;
+            drop-shadow-color: Theme.shadow-color;
+            clip: true;
+            // Clicks inside the box do not close it.
+            TouchArea { }
+            content := VerticalLayout {
+                VerticalLayout {
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    padding-top: 24px;
+                    spacing: 8px;
+                    TitleSm {
+                        text: title;
+                        wrap: word-wrap;
+                    }
+                    if description != "": Body {
+                        text: description;
+                        color: Theme.text-secondary;
+                        wrap: word-wrap;
+                    }
+                }
+                @children
+            }
+        }
+    }
+}

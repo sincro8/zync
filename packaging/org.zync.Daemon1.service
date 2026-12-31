@@ -1,0 +1,7 @@
+# D-Bus activation of zyncd: the first call to org.zync.Daemon1 (tray, CLI) starts it
+# through the systemd user unit, so it runs right after installing, before the next login.
+# Exec is only used by buses without systemd; the installers rewrite it to the real path.
+[D-BUS Service]
+Name=org.zync.Daemon1
+Exec=/usr/bin/zyncd
+SystemdService=zync.service

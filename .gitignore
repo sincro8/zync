@@ -1,0 +1,18 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Segredos e configuração local
+.env
+*.secret.toml
+client_secret*.json
+
+# Editor / SO
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Protótipo: capturas são commitadas; servidores locais não
+docs/design/v1/node_modules/

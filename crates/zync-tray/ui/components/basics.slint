@@ -1,0 +1,261 @@
+// Small building blocks of the design system (docs/03-design-system.md): type scale, icons,
+// spinner, badge, avatar and meter. Colors come only from Theme roles.
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+
+// ---- type scale
+
+export component Caption inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-caption-size;
+    font-weight: Theme.type-caption-weight;
+    vertical-alignment: center;
+}
+
+export component BodySm inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-body-sm-size;
+    font-weight: Theme.type-body-sm-weight;
+    vertical-alignment: center;
+}
+
+export component Body inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-body-size;
+    font-weight: Theme.type-body-weight;
+    vertical-alignment: center;
+}
+
+export component BodyLg inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-body-lg-size;
+    font-weight: Theme.type-body-lg-weight;
+    vertical-alignment: center;
+}
+
+export component TitleSm inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-title-sm-size;
+    font-weight: Theme.type-title-sm-weight;
+    letter-spacing: Theme.type-title-sm-tracking;
+    vertical-alignment: center;
+}
+
+export component Title inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-title-size;
+    font-weight: Theme.type-title-weight;
+    letter-spacing: Theme.type-title-tracking;
+    vertical-alignment: center;
+}
+
+export component Headline inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-sans;
+    font-size: Theme.type-headline-size;
+    font-weight: Theme.type-headline-weight;
+    letter-spacing: Theme.type-headline-tracking;
+    wrap: word-wrap;
+}
+
+export component Mono inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-mono;
+    font-size: Theme.type-mono-size;
+    font-weight: Theme.type-mono-weight;
+    vertical-alignment: center;
+}
+
+export component MonoSm inherits Text {
+    color: Theme.text-primary;
+    font-family: Theme.font-mono;
+    font-size: Theme.type-mono-sm-size;
+    font-weight: Theme.type-mono-sm-weight;
+    vertical-alignment: center;
+}
+
+// ---- icons
+
+export component Icon inherits Image {
+    in property <length> size: 18px;
+    in property <color> tint: Theme.text-secondary;
+    width: size;
+    height: size;
+    colorize: tint;
+    image-fit: contain;
+    accessible-role: none;
+}
+
+/// A ring that turns while something is busy.
+export component Spinner {
+    in property <length> size: 14px;
+    in property <color> tint: Theme.text-primary;
+    width: size;
+    height: size;
+    accessible-role: progress-indicator;
+    Image {
+        width: size;
+        height: size;
+        source: Icons.spinner;
+        colorize: tint;
+        transform-rotation: mod(animation-tick() / 1ms, 800) / 800 * 360deg;
+    }
+}
+
+// ---- badge
+
+/// Height 22, radius 4, 6px dot (or a spinner), always with text. Tones: success, info,
+/// warning, danger, neutral.
+export component Badge {
+    in property <string> text;
+    in property <string> tone: "neutral";
+    in property <bool> spinning: false;
+    property <color> fg: tone == "success" ? Theme.success-text
+        : tone == "info" ? Theme.info-text
+        : tone == "warning" ? Theme.warning-text
+        : tone == "danger" ? Theme.danger-text
+        : Theme.neutral-text;
+    property <color> bg: tone == "success" ? Theme.success-subtle
+        : tone == "info" ? Theme.info-subtle
+        : tone == "warning" ? Theme.warning-subtle
+        : tone == "danger" ? Theme.danger-subtle
+        : Theme.neutral-subtle;
+    height: Theme.badge-height;
+    accessible-role: AccessibleRole.text;
+    accessible-label: text;
+    horizontal-stretch: 0;
+    Rectangle {
+        background: bg;
+        border-radius: Theme.badge-radius;
+        HorizontalLayout {
+            padding-left: Theme.badge-padding-x;
+            padding-right: Theme.badge-padding-x;
+            spacing: 6px;
+            alignment: center;
+            if spinning: Spinner {
+                size: 10px;
+                tint: fg;
+                y: (parent.height - self.height) / 2;
+            }
+            if !spinning: Rectangle {
+                width: 6px;
+                height: 6px;
+                y: (parent.height - self.height) / 2;
+                border-radius: 3px;
+                background: fg;
+            }
+            Caption {
+                text: root.text;
+                color: fg;
+            }
+        }
+    }
+}
+
+// ---- avatar
+
+export component Avatar {
+    in property <string> initials;
+    in property <length> size: 28px;
+    width: size;
+    height: size;
+    accessible-role: none;
+    Rectangle {
+        border-radius: size / 2;
+        background: Theme.accent-subtle;
+        Text {
+            text: initials;
+            color: Theme.accent-text;
+            font-family: Theme.font-sans;
+            font-size: size >= 40px ? Theme.type-body-size : Theme.type-caption-size;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// ---- meter
+
+/// Track 6px (4px thin) on surface-raised. Tones: accent, success, warning, info, muted.
+/// Without data (`known: false`) the track is dashed and empty.
+export component MeterTrack {
+    in property <float> ratio;
+    in property <string> tone: "accent";
+    in property <bool> thin: false;
+    in property <bool> known: true;
+    in property <string> label;
+    height: thin ? 4px : 6px;
+    accessible-role: progress-indicator;
+    accessible-label: label;
+    accessible-value: round(max(0, min(1, ratio)) * 100) + "%";
+    Rectangle {
+        border-radius: parent.height / 2;
+        background: known ? Theme.surface-raised : transparent;
+        border-width: known ? 0 : 1px;
+        border-color: Theme.border-default;
+        clip: true;
+        if known: Rectangle {
+            x: 0;
+            width: parent.width * max(0, min(1, ratio));
+            height: parent.height;
+            border-radius: parent.height / 2;
+            background: tone == "success" ? Theme.success-solid
+                : tone == "warning" ? Theme.warning-solid
+                : tone == "info" ? Theme.info-solid
+                : tone == "muted" ? Theme.neutral-solid
+                : Theme.accent-solid;
+            animate width { duration: Theme.duration-slow; easing: cubic-bezier(0.2, 0, 0, 1); }
+        }
+    }
+}
+
+/// Label and value above a track (body-sm; the value in 600 with tabular figures).
+export component Meter {
+    in property <string> label;
+    in property <string> value;
+    in property <float> ratio;
+    in property <string> tone: "accent";
+    in property <bool> known: true;
+    in property <color> label-color: Theme.text-secondary;
+    /// A warning after the label ("Quase cheia"), in the warning color.
+    in property <string> flag;
+    VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 0px;
+            BodySm {
+                text: flag == "" ? label : label + " · ";
+                color: label-color;
+                overflow: elide;
+            }
+            if flag != "": BodySm {
+                text: flag;
+                color: Theme.warning-text;
+                font-weight: 600;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                min-width: 8px;
+            }
+            BodySm {
+                text: known ? value : "—";
+                font-weight: 600;
+                horizontal-alignment: right;
+            }
+        }
+        MeterTrack {
+            ratio: ratio;
+            tone: tone;
+            known: known;
+            label: label;
+        }
+    }
+}

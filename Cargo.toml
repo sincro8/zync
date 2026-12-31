@@ -1,0 +1,57 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+authors = ["Thiago Braga Marins Araujo"]
+repository = "https://github.com/sincro8/zync"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+zync-core = { path = "crates/zync-core" }
+
+anyhow = "1.0"
+bytes = "1.12"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.6", features = ["derive"] }
+directories = "6.0"
+fastrand = "2.5"
+fontique = { version = "0.11", features = ["fontconfig-dlopen"] }
+fuser = { version = "0.18", default-features = false }
+keyring = "4.2"
+ksni = { version = "0.3", default-features = false, features = ["tokio"] }
+oauth2 = { version = "5.0", default-features = false }
+open = "5.4"
+png = "0.18"
+reqwest = { version = "0.13", features = ["json", "query", "form"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+rustix = { version = "1.1", features = ["process"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# The tray comes from ksni (ADR 0003): Slint's own system-tray feature stays off.
+slint = { version = "1.18", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "accessibility", "unstable-winit-030"] }
+slint-build = "1.18"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal"] }
+toml = "1.2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2.5"
+zbus = { version = "5.19", default-features = false, features = ["tokio"] }
+
+# Somente testes
+futures-util = "0.3"
+tempfile = "3.27"
+wiremock = "0.6"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+dbg_macro = "deny"
+todo = "deny"

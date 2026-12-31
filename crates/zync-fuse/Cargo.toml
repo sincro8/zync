@@ -1,0 +1,28 @@
+[package]
+name = "zync-fuse"
+description = "Filesystem FUSE do Zync"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+zync-core.workspace = true
+fuser.workspace = true
+rustix.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+rustix = { workspace = true, features = ["fs"] }
+serde_json.workspace = true
+tempfile.workspace = true
+url.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true

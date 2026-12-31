@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zync · protótipo v0.1</title>
+  <meta name="description" content="Protótipo navegável do Zync, cliente Google Drive para Linux. Dados fictícios.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="assets/brand/zync-mark.svg" type="image/svg+xml">
+
+  <!-- Apply the stored theme and language before first paint (same keys app.js uses). -->
+  <script>
+    (() => {
+      let pref = 'system', lang = null;
+      try { pref = localStorage.getItem('zync.theme') || 'system'; lang = localStorage.getItem('zync.lang'); } catch {}
+      const light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      if (lang && lang !== 'system') document.documentElement.lang = lang;
+    })();
+  </script>
+
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* Only the canvas shows until Tailwind compiles theme.css (theme.css sets body back to visible). */
+    html { background: var(--bg-canvas); }
+    body { visibility: hidden; margin: 0; }
+  </style>
+  <noscript><style>body { visibility: visible; color: var(--text-primary); font-family: system-ui, sans-serif; padding: 24px; }</style></noscript>
+
+  <!-- Tailwind v4, browser build (no npm). app.js injects theme.css as <style type="text/tailwindcss">. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13"></script>
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <noscript>O protótipo do Zync precisa de JavaScript.</noscript>
+  <main id="stage" class="stage"></main>
+  <footer id="page-foot" class="page-foot"></footer>
+  <div id="toasts" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="dialog-root"></div>
+</body>
+</html>

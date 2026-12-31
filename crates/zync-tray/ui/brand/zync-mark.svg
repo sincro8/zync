@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Zync">
+  <!-- Placeholder mark until the final logo from the Sincro8 brand book.
+       Tile: Noite (fixed in both themes). Z: Lince. Diagonal cut: Neve, suggesting flow. -->
+  <rect width="32" height="32" rx="8" fill="#0B1A2E"/>
+  <path d="M8.5 8.5h15v3L13 20.5h10.5v3h-15v-3L19 11.5H8.5z" fill="#14A8A2"/>
+  <path d="M24.6 8.6 7.4 23.4" stroke="#0B1A2E" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M24.6 8.6 7.4 23.4" stroke="#F4F1E8" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,256 @@
+// #settings — preferences for every account (docs/04-prototipo.md).
+
+import { AboutSlint, ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { App } from "../state.slint";
+import { BodySm, Icon, Meter, Mono } from "../components/basics.slint";
+import { Button, Radio, Segmented, Select, Switch, TextField, TextLink } from "../components/controls.slint";
+import { Callout, PageHead, Panel } from "../components/containers.slint";
+
+component FieldLabel inherits BodySm {
+    font-weight: 600;
+}
+
+component Help inherits BodySm {
+    color: Theme.text-tertiary;
+    wrap: word-wrap;
+}
+
+export component SettingsScreen {
+    ScrollView {
+        // `--snapshot` scrolls to the end to show "Sobre" (and the Slint attribution).
+        content-y: App.settings-at-end ? min(0px, self.visible-height - self.content-height) : 0px;
+        VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            alignment: start;
+            PageHead {
+                title: @tr("Preferências");
+                lead: @tr("Valem para todas as contas, salvo onde indicado.");
+            }
+            Panel {
+                title: @tr("Cache");
+                description: @tr("Arquivos abertos ficam no disco até o limite; os mais antigos saem primeiro.");
+                VerticalLayout {
+                    spacing: 16px;
+                    HorizontalLayout {
+                        spacing: 24px;
+                        VerticalLayout {
+                            width: 180px;
+                            spacing: 6px;
+                            alignment: end;
+                            FieldLabel {
+                                text: @tr("Limite do cache (GB)");
+                            }
+                            TextField {
+                                text <=> App.cache-limit-text;
+                                label: @tr("Limite do cache (GB)");
+                                invalid: App.cache-limit-invalid;
+                                input-type: number;
+                                edited(text) => { App.cache-limit-edited(text); }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: end;
+                            horizontal-stretch: 1;
+                            Meter {
+                                label: @tr("{0} usados", App.cache-used);
+                                value: round(App.cache-ratio * 100) + "%";
+                                ratio: App.cache-ratio;
+                                tone: App.cache-over ? "warning" : "accent";
+                            }
+                        }
+                    }
+                    if App.cache-limit-invalid: HorizontalLayout {
+                        spacing: 6px;
+                        Icon {
+                            source: Icons.alert-circle;
+                            size: 14px;
+                            tint: Theme.danger-text;
+                            y: (parent.height - self.height) / 2;
+                        }
+                        BodySm {
+                            text: @tr("Use um número inteiro entre 1 e 2000.");
+                            color: Theme.danger-text;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 12px;
+                        Button {
+                            icon: Icons.eraser;
+                            text: @tr("Limpar cache");
+                            clicked => { App.clear-all-cache(); }
+                        }
+                        Help {
+                            text: @tr("Pastas offline e arquivos com alterações pendentes não são apagados.");
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                }
+            }
+            Panel {
+                title: @tr("Sincronização");
+                description: @tr("Com que frequência o Zync pergunta ao Drive o que mudou.");
+                VerticalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    FieldLabel {
+                        text: @tr("Verificar mudanças a cada");
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        Select {
+                            width: 240px;
+                            label: @tr("Verificar mudanças a cada");
+                            options: ["15 s", "30 s", "1 min", "5 min"];
+                            current <=> App.poll-index;
+                            changed(index) => { App.set-poll(index); }
+                        }
+                    }
+                }
+            }
+            Panel {
+                title: @tr("Google Docs");
+                description: @tr("Como Docs, Sheets e Slides aparecem na pasta.");
+                VerticalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    HorizontalLayout {
+                        alignment: start;
+                        Segmented {
+                            label: @tr("Google Docs");
+                            labels: [@tr("Atalhos"), @tr("Exportar Office")];
+                            current <=> App.docs-index;
+                            changed(index) => { App.set-docs(index); }
+                        }
+                    }
+                    Help {
+                        text: App.docs-help(App.docs-index);
+                    }
+                    Help {
+                        text: @tr("Vale ao montar a conta de novo. Pode ser alterado por conta em Contas › ⋯");
+                    }
+                }
+            }
+            Panel {
+                title: @tr("Exclusão");
+                description: @tr("O que acontece no Drive quando você apaga um arquivo na pasta.");
+                VerticalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        spacing: 8px;
+                        Radio {
+                            text: @tr("Enviar para a lixeira do Drive (recomendado)");
+                            selected: !App.delete-permanent;
+                            chosen => { App.set-delete(false); }
+                        }
+                        Radio {
+                            text: @tr("Apagar permanentemente");
+                            selected: App.delete-permanent;
+                            chosen => { App.set-delete(true); }
+                        }
+                    }
+                    if App.delete-permanent: Callout {
+                        tone: "warning";
+                        BodySm {
+                            text: @tr("Arquivos apagados no Zync somem do Drive sem passar pela lixeira.");
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+            Panel {
+                title: @tr("Sistema");
+                VerticalLayout {
+                    spacing: 16px;
+                    alignment: start;
+                    Switch {
+                        text: @tr("Iniciar com a sessão");
+                        checked <=> App.autostart;
+                        toggled(on) => { App.set-autostart(on); }
+                    }
+                    Switch {
+                        text: @tr("Notificações de conflito e erro");
+                        checked <=> App.notifications;
+                        toggled(on) => { App.set-notifications(on); }
+                    }
+                    VerticalLayout {
+                        spacing: 6px;
+                        FieldLabel {
+                            text: @tr("Tema");
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Segmented {
+                                label: @tr("Tema");
+                                labels: [@tr("Sistema"), @tr("Escuro"), @tr("Claro")];
+                                current <=> App.theme-index;
+                                changed(index) => { App.set-theme(index); }
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        spacing: 6px;
+                        FieldLabel {
+                            text: @tr("Idioma");
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Select {
+                                width: 240px;
+                                label: @tr("Idioma");
+                                options: [@tr("Igual ao sistema"), "Português (Brasil)", "English", "Español"];
+                                current <=> App.lang-index;
+                                changed(index) => { App.set-lang(index); }
+                            }
+                        }
+                    }
+                }
+            }
+            Panel {
+                title: @tr("Sobre");
+                VerticalLayout {
+                    spacing: 8px;
+                    Mono {
+                        text: "Zync " + App.version;
+                        color: Theme.text-secondary;
+                    }
+                    BodySm {
+                        text: @tr("© 2026 Sincro8. Software livre, sem garantia, sob a GPL-3.0 ou posterior.");
+                        color: Theme.text-tertiary;
+                    }
+                    BodySm {
+                        text: @tr("Criado por Thiago Braga Marins Araujo.");
+                        color: Theme.text-tertiary;
+                    }
+                    HorizontalLayout {
+                        spacing: 16px;
+                        alignment: start;
+                        TextLink {
+                            text: @tr("Ver logs");
+                            clicked => { App.open-logs(); }
+                        }
+                        TextLink {
+                            text: @tr("Licenças de terceiros");
+                            clicked => { App.open-licenses(); }
+                        }
+                        TextLink {
+                            text: @tr("Reportar problema");
+                            clicked => { App.report-problem(); }
+                        }
+                    }
+                    // Slint attribution: optional under the GPL (ADR 0015), kept as a courtesy.
+                    HorizontalLayout {
+                        alignment: start;
+                        AboutSlint {
+                            width: 220px;
+                            height: 92px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

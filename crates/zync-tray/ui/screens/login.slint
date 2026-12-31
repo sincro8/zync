@@ -1,0 +1,322 @@
+// #login — "Entrar com o Google" (one button; the sign-in happens in the browser, ADR 0004).
+// Left: brand, the grid art (a sonar ping: the core is the computer, cells lighting up are
+// files arriving on demand) and the pitch. Right: language, theme and the form.
+
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { App } from "../state.slint";
+import { Body, BodySm, Headline, Icon, MonoSm, Title } from "../components/basics.slint";
+import { Button, IconButton, Select, TextLink } from "../components/controls.slint";
+import { Callout } from "../components/containers.slint";
+import { ThemeButton } from "../components/theme-button.slint";
+
+/// 16×10 cells, pitch 24 (a 384×240 view box), centered on cell (4, 4).
+component LoginArt {
+    in property <bool> paused;
+    property <float> scale: min(self.width / 384px, self.height / 240px);
+    property <length> ox: (self.width - 384px * scale) / 2;
+    property <length> oy: (self.height - 240px * scale) / 2;
+    // Phase of the 3.2 s cycle; the ring grows during the first 75%.
+    property <float> phase: paused ? 0.9 : mod(animation-tick() / 1ms, 3200) / 3200;
+    property <float> grow: min(phase / 0.75, 1);
+    property <float> ring: 8 + 160 * grow;
+    accessible-role: none;
+    if !paused: Rectangle {
+        property <length> r: ring * 1px * scale;
+        x: ox + (4 * 24 + 12) * 1px * scale - r;
+        y: oy + (4 * 24 + 12) * 1px * scale - r;
+        width: r * 2;
+        height: r * 2;
+        border-radius: r;
+        border-width: 1.5px;
+        border-color: Theme.accent-solid;
+        opacity: 0.5 * (1 - grow);
+    }
+    for i in 160: Rectangle {
+        property <int> c: mod(i, 16);
+        property <int> r: floor(i / 16);
+        property <float> d: sqrt((c - 4) * (c - 4) + (r - 4) * (r - 4));
+        property <float> base: max(0.18, 1 - d / 12);
+        property <float> noise: mod(abs(sin((c * 12.9898 + r * 78.233) * 1rad) * 43758.5453), 1);
+        property <float> dist: d * 24 - 4;
+        property <bool> scans: d > 0 && dist <= 168 && noise < 0.72;
+        property <float> lit: scans && !paused ? max(0, 1 - abs(ring - dist) / 20) : 0;
+        x: ox + (c * 24 + 6) * 1px * scale;
+        y: oy + (r * 24 + 6) * 1px * scale;
+        width: 12px * scale;
+        height: 12px * scale;
+        border-radius: 3px * scale;
+        background: lit > 0.05 ? Theme.accent-text
+            : d == 0 || d < 2.2 ? Theme.accent-solid
+            : d < 4.5 ? Theme.accent-border : Theme.border-default;
+        opacity: base + (1 - base) * max(0.35, 1 - d / 7) * lit;
+    }
+}
+
+component PitchItem {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> text;
+    HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            padding-top: 1px;
+            Icon {
+                source: root.icon;
+                tint: Theme.accent-text;
+            }
+        }
+        StyledText {
+            text: @markdown("**\{label}** — \{root.text}");
+            default-color: Theme.text-secondary;
+            default-font-family: Theme.font-sans;
+            default-font-size: Theme.type-body-size;
+            horizontal-stretch: 1;
+        }
+    }
+}
+
+export component LoginScreen {
+    property <bool> waiting: App.login-state == "waiting";
+    property <string> error-title: App.login-error == "login_denied" ? @tr("Login cancelado no navegador")
+        : App.login-error == "login_timeout" ? @tr("O tempo para entrar acabou")
+        : App.login-error == "login_scope" ? @tr("Faltou autorizar o Google Drive")
+        : App.login-error == "login_network" ? @tr("Sem conexão com o Google")
+        : App.login-error == "daemon_down" ? @tr("O zyncd não está rodando")
+        : App.login-error == "oauth_missing" ? @tr("Falta configurar o cliente OAuth")
+        : App.login-error == "login_busy" ? @tr("Já há um login em andamento")
+        : @tr("Não foi possível entrar");
+    property <string> error-text: App.login-error == "login_denied" ? @tr("Nenhuma permissão foi concedida. Tente de novo quando quiser.")
+        : App.login-error == "login_timeout" ? @tr("O link de login vale 5 minutos. Tente de novo.")
+        : App.login-error == "login_scope" ? @tr("Na tela do Google, marque “Ver, editar, criar e excluir todos os seus arquivos do Google Drive”.")
+        : App.login-error == "login_network" ? @tr("Verifique a rede e tente de novo.")
+        : App.login-error == "daemon_down" ? @tr("Inicie com systemctl --user start zync e tente de novo.")
+        : App.login-error == "oauth_missing" ? @tr("Preencha a seção [oauth] de ~/.config/zync/config.toml com o cliente criado no Google Cloud e tente de novo.")
+        : App.login-error == "login_busy" ? @tr("Conclua ou cancele o outro login (por exemplo, o de zync login) e tente de novo.")
+        : @tr("Tente de novo. Se continuar, veja os logs em Preferências › Sobre.");
+    HorizontalLayout {
+        // ---- brand panel (52%)
+        Rectangle {
+            width: root.width * 52%;
+            background: Theme.bg-subtle;
+            Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                background: Theme.border-subtle;
+            }
+            VerticalLayout {
+                padding-left: 32px;
+                padding-right: 32px;
+                padding-top: 28px;
+                padding-bottom: 22px;
+                spacing: 20px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    Image {
+                        width: 32px;
+                        height: 32px;
+                        source: @image-url("../brand/zync-mark.svg");
+                    }
+                    Text {
+                        text: "zync";
+                        color: Theme.text-primary;
+                        font-family: Theme.font-sans;
+                        font-size: 22px;
+                        font-weight: 600;
+                        letter-spacing: -0.44px;
+                        vertical-alignment: center;
+                    }
+                }
+                LoginArt {
+                    paused: App.art-paused;
+                    vertical-stretch: 1;
+                }
+                VerticalLayout {
+                    spacing: 14px;
+                    Headline {
+                        text: @tr("Seu Drive, como uma pasta.");
+                    }
+                    VerticalLayout {
+                        spacing: 10px;
+                        PitchItem {
+                            icon: Icons.zap;
+                            label: @tr("Stream");
+                            text: @tr("os arquivos aparecem na hora e baixam só quando você abre.");
+                        }
+                        PitchItem {
+                            icon: Icons.hard-drive-download;
+                            label: @tr("Offline");
+                            text: @tr("marque pastas para tê-las sempre no disco.");
+                        }
+                        PitchItem {
+                            icon: Icons.shield-check;
+                            label: @tr("Seguro");
+                            text: @tr("o login é no navegador; as credenciais ficam no cofre do sistema.");
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 16px;
+                    Image {
+                        height: 24px;
+                        source: Theme.dark ? @image-url("../brand/sincro8-dark.svg") : @image-url("../brand/sincro8-light.svg");
+                        image-fit: contain;
+                        horizontal-alignment: left;
+                        horizontal-stretch: 1;
+                        accessible-role: image;
+                        accessible-label: "Sincro8";
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        IconButton {
+                            size: "sm";
+                            icon: App.art-paused ? Icons.play : Icons.pause;
+                            tooltip: App.art-paused ? @tr("Retomar animação") : @tr("Pausar animação");
+                            y: (parent.height - self.height) / 2;
+                            clicked => { App.art-paused = !App.art-paused; }
+                        }
+                        MonoSm {
+                            text: App.version;
+                            color: Theme.text-tertiary;
+                        }
+                    }
+                }
+            }
+        }
+        // ---- form panel (48%)
+        VerticalLayout {
+            horizontal-stretch: 1;
+            padding-left: 24px;
+            padding-right: 6px;
+            padding-top: 6px;
+            padding-bottom: 24px;
+            HorizontalLayout {
+                alignment: end;
+                spacing: 2px;
+                Select {
+                    compact: true;
+                    width: 196px;
+                    lead-icon: Icons.languages;
+                    label: @tr("Idioma");
+                    options: ["Português (Brasil)", "English", "Español"];
+                    current: App.resolved-lang - 1;
+                    changed(index) => { App.set-lang(index + 1); }
+                    y: (parent.height - self.height) / 2;
+                }
+                Rectangle {
+                    width: 6px;
+                }
+                ThemeButton { }
+            }
+            HorizontalLayout {
+                alignment: center;
+                vertical-stretch: 1;
+                VerticalLayout {
+                    max-width: 380px;
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 16px;
+                    Title {
+                        text: @tr("Conectar o Google Drive");
+                    }
+                    Body {
+                        text: @tr("Entre com a conta Google que você quer montar como pasta.");
+                        color: Theme.text-secondary;
+                        wrap: word-wrap;
+                    }
+                    if App.login-state == "error": Callout {
+                        tone: "danger";
+                        Body {
+                            text: error-title;
+                            font-weight: 600;
+                            wrap: word-wrap;
+                        }
+                        BodySm {
+                            text: error-text;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            padding-top: 6px;
+                            alignment: start;
+                            Button {
+                                size: "sm";
+                                icon: Icons.refresh;
+                                text: @tr("Tentar novamente");
+                                clicked => { App.sign-in(); }
+                            }
+                        }
+                    }
+                    if App.login-state != "error": Button {
+                        kind: "primary";
+                        size: "lg";
+                        google: true;
+                        busy: waiting;
+                        text: waiting ? @tr("Aguardando o navegador…") : @tr("Entrar com o Google");
+                        clicked => { App.sign-in(); }
+                    }
+                    if waiting: Callout {
+                        tone: "info";
+                        BodySm {
+                            text: @tr("Conclua o login na aba que abrimos no seu navegador.");
+                            wrap: word-wrap;
+                        }
+                        MonoSm {
+                            text: @tr("O link expira em {0}", App.login-countdown);
+                            color: Theme.text-secondary;
+                        }
+                        HorizontalLayout {
+                            padding-top: 6px;
+                            spacing: 8px;
+                            alignment: start;
+                            Button {
+                                size: "sm";
+                                text: @tr("Abrir o navegador de novo");
+                                clicked => { App.reopen-browser(); }
+                            }
+                            Button {
+                                size: "sm";
+                                text: @tr("Copiar link");
+                                clicked => { App.copy-link(); }
+                            }
+                        }
+                    }
+                    if waiting: HorizontalLayout {
+                        alignment: center;
+                        Button {
+                            kind: "ghost";
+                            text: @tr("Cancelar");
+                            clicked => { App.cancel-sign-in(); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: start;
+                            padding-top: 2px;
+                            Icon {
+                                source: Icons.lock;
+                                size: 16px;
+                                tint: Theme.text-tertiary;
+                            }
+                        }
+                        BodySm {
+                            text: @tr("O login acontece no navegador. O Zync nunca vê sua senha e só pede acesso ao Drive.");
+                            color: Theme.text-tertiary;
+                            wrap: word-wrap;
+                            horizontal-stretch: 1;
+                        }
+                    }
+                    if !waiting && App.accounts.length > 0: HorizontalLayout {
+                        alignment: start;
+                        TextLink {
+                            text: @tr("Voltar para as contas");
+                            clicked => { App.navigate("accounts"); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

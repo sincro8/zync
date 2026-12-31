@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Google Docs (Zync)
+Comment=Opens Google Docs, Sheets and Slides shortcuts in the browser
+Comment[pt_BR]=Abre atalhos do Google Docs, Sheets e Slides no navegador
+Comment[es]=Abre accesos directos de Documentos, Hojas de cálculo y Presentaciones de Google en el navegador
+Exec=zync open %f
+Icon=zync
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.google-apps.document;application/vnd.google-apps.spreadsheet;application/vnd.google-apps.presentation;application/vnd.google-apps.drawing;application/vnd.google-apps.form;

@@ -1,0 +1,250 @@
+// What the Rust side (src/window.rs) feeds the window and what the window asks of it.
+// Sizes, times and paths arrive formatted; codes from the daemon (states, actions) are
+// translated here with @tr (ADR 0007: the daemon sends no UI text).
+
+export struct AccountItem {
+    email: string,
+    name: string,
+    initials: string,
+    /// idle, syncing, paused, offline, error, needs_reauth
+    state: string,
+    error-code: string,
+    quota-used: string,
+    quota-total: string,
+    quota-ratio: float,
+    quota-known: bool,
+    near-full: bool,
+    mount: string,
+    /// shortcut, export
+    docs-mode: string,
+    cache: string,
+}
+
+export struct TransferItem {
+    email: string,
+    name: string,
+    path: string,
+    up: bool,
+    ratio: float,
+    percent: string,
+    size: string,
+    speed: string,
+    paused: bool,
+}
+
+export struct ActivityItem {
+    time: string,
+    name: string,
+    path: string,
+    /// uploaded, downloaded, moved, restored, trashed, deleted, folder_created, conflict
+    action: string,
+    /// ok, warning, error
+    state: string,
+    email: string,
+}
+
+export struct PinItem {
+    email: string,
+    path: string,
+    size: string,
+    ready: bool,
+    ratio: float,
+    percent: string,
+}
+
+export struct FolderItem {
+    path: string,
+    name: string,
+    depth: int,
+    /// A top folder of the account (My Drive, Shared drives…): not selectable.
+    top: bool,
+    expanded: bool,
+    /// Listed and without subfolders: no expander.
+    leaf: bool,
+    loading: bool,
+    checked: bool,
+    pinned: bool,
+    size: string,
+}
+
+export struct ToastItem {
+    id: int,
+    /// success, warning, info, danger
+    tone: string,
+    text: string,
+    action: string,
+}
+
+export global App {
+    in-out property <string> route: "accounts";
+    in property <string> version: "v0.1";
+    in property <bool> daemon-running: true;
+    /// idle, syncing, paused (rail badge).
+    in property <string> global-state: "idle";
+
+    // ---- preferences of the window itself
+    /// 0 system, 1 dark, 2 light
+    in-out property <int> theme-index: 0;
+    /// 0 system, 1 pt-BR, 2 en, 3 es
+    in-out property <int> lang-index: 0;
+    /// The language in use when following the system (for the login selector).
+    in property <int> resolved-lang: 1;
+
+    // ---- sign-in
+    /// idle, waiting, error
+    in-out property <string> login-state: "idle";
+    in property <string> login-countdown: "4:59";
+    in property <string> login-error: "";
+    in-out property <bool> art-paused: false;
+
+    // ---- onboarding
+    in property <AccountItem> onboarding-account;
+    in-out property <string> onboarding-mount;
+    in-out property <int> onboarding-docs: 0;
+    in-out property <bool> onboarding-autostart: true;
+
+    // ---- data from the daemon
+    in property <[AccountItem]> accounts;
+    /// The accounts whose Drive storage is full (callout in Atividade).
+    in property <[string]> quota-full;
+    in property <[TransferItem]> transfers;
+    in property <int> queue-length: 0;
+    in property <[ActivityItem]> recent;
+    in property <[PinItem]> pins;
+    in property <string> offline-total;
+    in property <float> offline-ratio;
+    in property <string> cache-used;
+    in property <string> cache-limit;
+    in property <float> cache-ratio;
+    in property <bool> cache-over: false;
+
+    // ---- activity filter: 0 all, then the accounts in order ("Todas" and short e-mails)
+    in-out property <int> activity-filter: 0;
+    in property <[string]> activity-filter-labels;
+    /// The e-mails of the accounts (account choice in the offline dialog).
+    in property <[string]> account-labels;
+
+    // ---- settings
+    in-out property <int> cache-limit-gib: 10;
+    in-out property <string> cache-limit-text: "10";
+    in-out property <bool> cache-limit-invalid: false;
+    /// 0: 15 s, 1: 30 s, 2: 1 min, 3: 5 min
+    in-out property <int> poll-index: 1;
+    /// 0 shortcut, 1 export
+    in-out property <int> docs-index: 0;
+    in-out property <bool> delete-permanent: false;
+    in-out property <bool> autostart: true;
+    in-out property <bool> notifications: true;
+
+    // ---- dialogs: "", "remove", "pins"
+    in-out property <string> dialog: "";
+    in-out property <string> dialog-email;
+    in-out property <string> dialog-cache;
+    in-out property <int> dialog-account: 0;
+    in property <[FolderItem]> folders;
+    in property <string> pins-estimate;
+    in property <int> pins-selected: 0;
+
+    in property <[ToastItem]> toasts;
+    /// Captures only: Preferências scrolled to the end.
+    in property <bool> settings-at-end: false;
+
+    // ---- requests to the Rust side
+    callback navigate(string);
+    callback sign-in();
+    callback cancel-sign-in();
+    callback reopen-browser();
+    callback copy-link();
+    callback choose-mount();
+    callback finish-onboarding();
+    callback open-folder(string);
+    callback set-paused(string, bool);
+    callback reauth(string);
+    callback clear-account-cache(string);
+    callback switch-docs(string);
+    callback remove-account(string);
+    callback pause-all(bool);
+    callback open-pins-dialog();
+    callback pins-account-changed(int);
+    callback toggle-folder(int);
+    callback check-folder(int, bool);
+    callback add-pins();
+    callback remove-pin(string, string);
+    callback cache-limit-edited(string);
+    callback clear-all-cache();
+    callback set-poll(int);
+    callback set-docs(int);
+    callback set-delete(bool);
+    callback set-autostart(bool);
+    callback set-notifications(bool);
+    callback set-theme(int);
+    callback set-lang(int);
+    callback open-logs();
+    callback open-licenses();
+    callback report-problem();
+    callback manage-storage(string);
+    callback retry-uploads(string);
+    callback dismiss-toast(int);
+    callback toast-action(int);
+
+    // ---- labels for codes
+    public pure function state-label(state: string) -> string {
+        if state == "idle" { return @tr("Sincronizado"); }
+        if state == "syncing" { return @tr("Sincronizando"); }
+        if state == "paused" { return @tr("Pausado"); }
+        if state == "offline" { return @tr("Offline"); }
+        if state == "needs_reauth" { return @tr("Reautenticar"); }
+        @tr("Erro")
+    }
+
+    public pure function state-tone(state: string) -> string {
+        if state == "idle" { return "success"; }
+        if state == "syncing" { return "info"; }
+        if state == "offline" { return "warning"; }
+        if state == "error" || state == "needs_reauth" { return "danger"; }
+        "neutral"
+    }
+
+    /// The explanation under an account card (offline, error, sign-in expired).
+    public pure function state-note(state: string, code: string) -> string {
+        if state == "offline" { return @tr("Sem conexão. As alterações ficam na fila e sobem quando a rede voltar."); }
+        if state == "needs_reauth" { return @tr("O acesso expirou. Entre de novo para retomar a sincronização."); }
+        if state == "error" {
+            if code == "quota_exceeded" { return @tr("O armazenamento do Google Drive está cheio: as alterações esperam na fila."); }
+            if code == "permission_denied" { return @tr("O Drive recusou uma alteração por falta de permissão."); }
+            if code == "mount_failed" { return @tr("Não foi possível montar a pasta da conta."); }
+            if code == "daemon_down" { return @tr("O zyncd não está rodando. Inicie com systemctl --user start zync."); }
+            return @tr("Falha ao falar com o Google Drive. Nova tentativa em breve.");
+        }
+        ""
+    }
+
+    public pure function action-label(action: string) -> string {
+        if action == "uploaded" { return @tr("Enviado"); }
+        if action == "downloaded" { return @tr("Baixado"); }
+        if action == "moved" { return @tr("Movido"); }
+        if action == "restored" { return @tr("Restaurado"); }
+        if action == "trashed" { return @tr("Lixeira"); }
+        if action == "deleted" { return @tr("Apagado"); }
+        if action == "folder_created" { return @tr("Pasta criada"); }
+        if action == "conflict" { return @tr("Conflito"); }
+        action
+    }
+
+    public pure function action-tone(action: string, state: string) -> string {
+        if state == "error" { return "danger"; }
+        if action == "conflict" || state == "warning" { return "warning"; }
+        if action == "trashed" || action == "deleted" { return "neutral"; }
+        "success"
+    }
+
+    public pure function docs-label(mode: string) -> string {
+        if mode == "export" { return @tr("Exportar Office"); }
+        @tr("Atalhos")
+    }
+
+    public pure function docs-help(index: int) -> string {
+        if index == 1 { return @tr("Exporta .docx/.xlsx/.pptx somente leitura. Edite no navegador."); }
+        @tr("Atalhos .gdoc abrem no navegador. É o comportamento do cliente oficial.")
+    }
+}

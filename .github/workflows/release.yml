@@ -1,0 +1,34 @@
+# Uma tag v* gera o RPM e publica a versão, com as somas SHA-256. Tags com hífen
+# (v0.1.0-alpha.1) saem como pré-lançamento.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  rpm:
+    if: github.repository == 'sincro8/zync'
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - run: dnf -y install git gh rust cargo gcc gcc-c++ cmake python3 rpm-build desktop-file-utils systemd-rpm-macros
+      - uses: actions/checkout@v4
+      - name: Confere se a tag é a versão do Cargo.toml
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - name: Gera o RPM
+        run: |
+          git config --global --add safe.directory "$PWD"
+          scripts/rpm.sh
+          mkdir dist
+          cp target/rpmbuild/RPMS/*/*.rpm dist/
+          # O GitHub troca "~" por "." no nome dos anexos.
+          for f in dist/*~*; do mv "$f" "${f//\~/.}"; done
+          cd dist && sha256sum *.rpm > SHA256SUMS
+      - name: Publica a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* $pre --verify-tag \
+            --title "Zync ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md

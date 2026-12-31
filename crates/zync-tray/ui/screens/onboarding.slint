@@ -1,0 +1,142 @@
+// #onboarding — first setup after a new account signs in: mount point, Google Docs mode and
+// autostart (docs/04-prototipo.md).
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icons } from "../icons/icons.slint";
+import { App } from "../state.slint";
+import { Avatar, Badge, BodySm, Meter, Mono, TitleSm } from "../components/basics.slint";
+import { Button, Segmented, Switch, TextField } from "../components/controls.slint";
+import { Divider, PageHead, Panel } from "../components/containers.slint";
+
+export component OnboardingScreen {
+    VerticalLayout {
+        ScrollView {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    max-width: 620px;
+                    horizontal-stretch: 1;
+                    padding-top: 24px;
+                    padding-bottom: 24px;
+                    spacing: 16px;
+                    PageHead {
+                        title: @tr("Quase lá");
+                        lead: @tr("Escolha onde o Drive aparece e como tratar os Google Docs. Dá para mudar depois em Preferências.");
+                    }
+                    Panel {
+                        title: @tr("Conta conectada");
+                        VerticalLayout {
+                            spacing: 16px;
+                            HorizontalLayout {
+                                spacing: 12px;
+                                Avatar {
+                                    initials: App.onboarding-account.initials;
+                                    size: 40px;
+                                    y: (parent.height - self.height) / 2;
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    if App.onboarding-account.name != "": TitleSm {
+                                        text: App.onboarding-account.name;
+                                        overflow: elide;
+                                    }
+                                    Mono {
+                                        text: App.onboarding-account.email;
+                                        color: Theme.text-secondary;
+                                        overflow: elide;
+                                    }
+                                }
+                                Badge {
+                                    tone: "success";
+                                    text: @tr("Conectada");
+                                    y: (parent.height - self.height) / 2;
+                                }
+                            }
+                            Meter {
+                                label: @tr("Espaço usado");
+                                value: @tr("{0} de {1}", App.onboarding-account.quota-used, App.onboarding-account.quota-total);
+                                ratio: App.onboarding-account.quota-ratio;
+                                known: App.onboarding-account.quota-known;
+                            }
+                        }
+                    }
+                    Panel {
+                        title: @tr("Pasta de montagem");
+                        VerticalLayout {
+                            spacing: 8px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                TextField {
+                                    mono: true;
+                                    label: @tr("Pasta de montagem");
+                                    text <=> App.onboarding-mount;
+                                }
+                                Button {
+                                    icon: Icons.folder-open;
+                                    text: @tr("Escolher…");
+                                    clicked => { App.choose-mount(); }
+                                }
+                            }
+                            BodySm {
+                                text: @tr("Os arquivos aparecem aqui sem ocupar espaço até serem abertos.");
+                                color: Theme.text-tertiary;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                    Panel {
+                        title: @tr("Google Docs, Sheets e Slides");
+                        VerticalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            HorizontalLayout {
+                                alignment: start;
+                                Segmented {
+                                    label: @tr("Google Docs, Sheets e Slides");
+                                    labels: [@tr("Atalhos"), @tr("Exportar Office")];
+                                    current <=> App.onboarding-docs;
+                                }
+                            }
+                            BodySm {
+                                text: App.docs-help(App.onboarding-docs);
+                                color: Theme.text-tertiary;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                    Panel {
+                        title: @tr("Sistema");
+                        Switch {
+                            text: @tr("Iniciar o Zync com a sessão");
+                            checked <=> App.onboarding-autostart;
+                        }
+                    }
+                }
+            }
+        }
+        Divider { }
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            Button {
+                kind: "ghost";
+                icon: Icons.chevron-left;
+                text: @tr("Voltar");
+                clicked => { App.navigate("accounts"); }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            Button {
+                kind: "primary";
+                text: @tr("Concluir");
+                clicked => { App.finish-onboarding(); }
+            }
+        }
+    }
+}

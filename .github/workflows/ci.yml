@@ -1,0 +1,17 @@
+# scripts/check.sh em cada push e pull request, no Fedora em que o Zync é testado.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'sincro8/zync'
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - run: dnf -y install git rust cargo clippy rustfmt gcc gcc-c++ cmake python3 gettext
+      - uses: actions/checkout@v4
+      - run: scripts/check.sh

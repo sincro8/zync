@@ -1,0 +1,1276 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zync\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Contas"
+msgstr "Cuentas"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/screens/activity.slint
+#: crates/zync-tray/src/tray.rs
+msgid "Atividade"
+msgstr "Actividad"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/screens/login.slint
+#: crates/zync-tray/ui/screens/offline.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-cli/src/messages.rs
+msgid "Offline"
+msgstr "Sin conexión"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/screens/offline.slint
+#: crates/zync-tray/ui/screens/settings.slint
+#: crates/zync-tray/src/tray.rs
+msgid "Preferências"
+msgstr "Preferencias"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/src/tray.rs
+#: crates/zync-cli/src/messages.rs
+msgid "zyncd parado"
+msgstr "zyncd detenido"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/tray.rs
+#: crates/zync-cli/src/messages.rs
+msgid "Sincronizando"
+msgstr "Sincronizando"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/tray.rs
+#: crates/zync-cli/src/messages.rs
+msgid "Pausado"
+msgstr "En pausa"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-cli/src/messages.rs
+msgid "Erro"
+msgstr "Error"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/tray.rs
+#: crates/zync-cli/src/messages.rs
+msgid "Sincronizado"
+msgstr "Sincronizado"
+
+#: crates/zync-tray/ui/app.slint
+msgid "Fechar aviso"
+msgstr "Cerrar aviso"
+
+#: crates/zync-tray/ui/app.slint
+msgid "Primeira configuração"
+msgstr "Configuración inicial"
+
+#: crates/zync-tray/ui/app.slint
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Pastas offline"
+msgstr "Carpetas sin conexión"
+
+#: crates/zync-tray/ui/components/theme-button.slint
+msgid "Usar tema claro"
+msgstr "Usar tema claro"
+
+#: crates/zync-tray/ui/components/theme-button.slint
+msgid "Usar tema escuro"
+msgstr "Usar tema oscuro"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Espaço usado"
+msgstr "Espacio usado"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Quase cheia"
+msgstr "Casi llena"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/ui/screens/offline.slint
+#: crates/zync-tray/ui/screens/onboarding.slint
+#, python-brace-format
+msgid "{0} de {1}"
+msgstr "{0} de {1}"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#, python-brace-format
+msgid "Docs: {0}"
+msgstr "Docs: {0}"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/src/tray.rs
+msgid "Abrir pasta"
+msgstr "Abrir carpeta"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-cli/src/messages.rs
+msgid "Reautenticar"
+msgstr "Reconectar"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/src/tray.rs
+msgid "Retomar"
+msgstr "Reanudar"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Pausar"
+msgstr "Pausar"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#, python-brace-format
+msgid "Mais ações para {0}"
+msgstr "Más acciones para {0}"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Limpar cache"
+msgstr "Vaciar caché"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#, python-brace-format
+msgid "Google Docs: usar {0}"
+msgstr "Google Docs: usar {0}"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Remover…"
+msgstr "Quitar…"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Cada conta vira uma pasta própria com cache e estado independentes."
+msgstr "Cada cuenta se convierte en una carpeta propia, con caché y estado independientes."
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Adicionar conta"
+msgstr "Agregar cuenta"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/src/tray.rs
+msgid "Nenhuma conta conectada"
+msgstr "No hay cuentas conectadas"
+
+#: crates/zync-tray/ui/screens/accounts.slint
+msgid "Conecte uma conta Google para montar o Drive como pasta."
+msgstr "Conecta una cuenta de Google para montar Drive como carpeta."
+
+#: crates/zync-tray/ui/screens/accounts.slint
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Entrar com o Google"
+msgstr "Acceder con Google"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Enviando"
+msgstr "Subiendo"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Baixando"
+msgstr "Descargando"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "pausado"
+msgstr "en pausa"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "O que está sendo transferido agora e o que aconteceu recentemente."
+msgstr "Lo que se está transfiriendo ahora y lo que pasó recientemente."
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Filtrar por conta"
+msgstr "Filtrar por cuenta"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Em andamento"
+msgstr "En curso"
+
+#: crates/zync-tray/ui/screens/activity.slint
+#, python-brace-format
+msgid "{n} transferência · fila: {0}"
+msgid_plural "{n} transferências · fila: {0}"
+msgstr[0] "{n} transferencia · cola: {0}"
+msgstr[1] "{n} transferencias · cola: {0}"
+
+#: crates/zync-tray/ui/screens/activity.slint
+#, python-brace-format
+msgid "fila: {0}"
+msgstr "cola: {0}"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Retomar tudo"
+msgstr "Reanudar todo"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Pausar tudo"
+msgstr "Pausar todo"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Tudo sincronizado"
+msgstr "Todo sincronizado"
+
+#: crates/zync-tray/ui/screens/activity.slint
+#, python-brace-format
+msgid "Nenhuma transferência agora; {0} alteração esperando na fila."
+msgid_plural "Nenhuma transferência agora; {0} alterações esperando na fila."
+msgstr[0] "Ninguna transferencia ahora; {0} cambio esperando en la cola."
+msgstr[1] "Ninguna transferencia ahora; {0} cambios esperando en la cola."
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Nenhuma transferência pendente."
+msgstr "No hay transferencias pendientes."
+
+#: crates/zync-tray/ui/screens/activity.slint
+#, python-brace-format
+msgid "{0} está sem espaço: as alterações esperam na fila até liberar armazenamento."
+msgstr "{0} no tiene espacio: los cambios esperan en la cola hasta que se libere almacenamiento."
+
+#: crates/zync-tray/ui/screens/activity.slint
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Tentar novamente"
+msgstr "Intentar de nuevo"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Gerenciar armazenamento"
+msgstr "Administrar almacenamiento"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Recentes"
+msgstr "Recientes"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "desde que o Zync abriu"
+msgstr "desde que se abrió Zync"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Horário"
+msgstr "Hora"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Arquivo"
+msgstr "Archivo"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Ação"
+msgstr "Acción"
+
+#: crates/zync-tray/ui/screens/activity.slint
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "Conta"
+msgstr "Cuenta"
+
+#: crates/zync-tray/ui/screens/activity.slint
+msgid "Nada recente."
+msgstr "Nada reciente."
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+#, python-brace-format
+msgid "Remover {0}?"
+msgstr "¿Quitar {0}?"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+#, python-brace-format
+msgid "A pasta é desmontada e o cache local ({0}) é apagado. Nada muda no seu Google Drive."
+msgstr "La carpeta se desmonta y se borra la caché local ({0}). Nada cambia en tu Google Drive."
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "Remover conta"
+msgstr "Quitar cuenta"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+#, python-brace-format
+msgid "Subpastas de {0}"
+msgstr "Subcarpetas de {0}"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "já offline"
+msgstr "ya disponible"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "Adicionar pasta offline"
+msgstr "Agregar carpeta sin conexión"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "As pastas marcadas são baixadas inteiras e ficam disponíveis sem rede."
+msgstr "Las carpetas marcadas se descargan completas y quedan disponibles sin red."
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+#, python-brace-format
+msgid "Vai ocupar cerca de {0}"
+msgstr "Ocupará unos {0}"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "Nenhuma pasta nova marcada"
+msgstr "Ninguna carpeta nueva marcada"
+
+#: crates/zync-tray/ui/screens/dialogs.slint
+msgid "Adicionar"
+msgstr "Agregar"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Login cancelado no navegador"
+msgstr "Inicio de sesión cancelado en el navegador"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "O tempo para entrar acabou"
+msgstr "Se agotó el tiempo para iniciar sesión"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Faltou autorizar o Google Drive"
+msgstr "Faltó autorizar Google Drive"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Sem conexão com o Google"
+msgstr "Sin conexión con Google"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "O zyncd não está rodando"
+msgstr "zyncd no se está ejecutando"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Falta configurar o cliente OAuth"
+msgstr "Falta configurar el cliente OAuth"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Já há um login em andamento"
+msgstr "Ya hay un inicio de sesión en curso"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Não foi possível entrar"
+msgstr "No se pudo iniciar sesión"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Nenhuma permissão foi concedida. Tente de novo quando quiser."
+msgstr "No se concedió ningún permiso. Inténtalo de nuevo cuando quieras."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "O link de login vale 5 minutos. Tente de novo."
+msgstr "El enlace de acceso vale 5 minutos. Inténtalo de nuevo."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Na tela do Google, marque “Ver, editar, criar e excluir todos os seus arquivos do Google Drive”."
+msgstr "En la pantalla de Google, marca “Ver, editar, crear y borrar todos tus archivos de Google Drive”."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Verifique a rede e tente de novo."
+msgstr "Revisa la red e inténtalo de nuevo."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Inicie com systemctl --user start zync e tente de novo."
+msgstr "Inícialo con systemctl --user start zync e inténtalo de nuevo."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Preencha a seção [oauth] de ~/.config/zync/config.toml com o cliente criado no Google Cloud e tente de novo."
+msgstr "Completa la sección [oauth] de ~/.config/zync/config.toml con el cliente creado en Google Cloud e inténtalo de nuevo."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Conclua ou cancele o outro login (por exemplo, o de zync login) e tente de novo."
+msgstr "Termina o cancela el otro inicio de sesión (por ejemplo, el de zync login) e inténtalo de nuevo."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Tente de novo. Se continuar, veja os logs em Preferências › Sobre."
+msgstr "Inténtalo de nuevo. Si sigue pasando, mira los registros en Preferencias › Acerca de."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Seu Drive, como uma pasta."
+msgstr "Tu Drive, como una carpeta."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Stream"
+msgstr "Stream"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "os arquivos aparecem na hora e baixam só quando você abre."
+msgstr "los archivos aparecen al instante y se descargan solo cuando los abres."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "marque pastas para tê-las sempre no disco."
+msgstr "marca carpetas para tenerlas siempre en el disco."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Seguro"
+msgstr "Seguro"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "o login é no navegador; as credenciais ficam no cofre do sistema."
+msgstr "inicias sesión en el navegador; las credenciales quedan en el llavero del sistema."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Retomar animação"
+msgstr "Reanudar animación"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Pausar animação"
+msgstr "Pausar animación"
+
+#: crates/zync-tray/ui/screens/login.slint
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Idioma"
+msgstr "Idioma"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Conectar o Google Drive"
+msgstr "Conectar Google Drive"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Entre com a conta Google que você quer montar como pasta."
+msgstr "Inicia sesión con la cuenta de Google que quieres montar como carpeta."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Aguardando o navegador…"
+msgstr "Esperando al navegador…"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Conclua o login na aba que abrimos no seu navegador."
+msgstr "Termina de iniciar sesión en la pestaña que abrimos en tu navegador."
+
+#: crates/zync-tray/ui/screens/login.slint
+#, python-brace-format
+msgid "O link expira em {0}"
+msgstr "El enlace vence en {0}"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Abrir o navegador de novo"
+msgstr "Abrir el navegador de nuevo"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Copiar link"
+msgstr "Copiar enlace"
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "O login acontece no navegador. O Zync nunca vê sua senha e só pede acesso ao Drive."
+msgstr "El inicio de sesión ocurre en el navegador. Zync nunca ve tu contraseña y solo pide acceso a Drive."
+
+#: crates/zync-tray/ui/screens/login.slint
+msgid "Voltar para as contas"
+msgstr "Volver a las cuentas"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Disponível"
+msgstr "Disponible"
+
+#: crates/zync-tray/ui/screens/offline.slint
+#, python-brace-format
+msgid "Baixando {0}"
+msgstr "Descargando {0}"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Remover"
+msgstr "Quitar"
+
+#: crates/zync-tray/ui/screens/offline.slint
+#, python-brace-format
+msgid "Remover {0} do offline"
+msgstr "Quitar {0} de sin conexión"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Pastas marcadas aqui ficam inteiras no disco e nunca saem do cache."
+msgstr "Las carpetas marcadas aquí quedan completas en el disco y nunca salen de la caché."
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Adicionar pasta…"
+msgstr "Agregar carpeta…"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Uso do disco"
+msgstr "Uso del disco"
+
+#: crates/zync-tray/ui/screens/offline.slint
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Cache"
+msgstr "Caché"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "O limite do cache está em"
+msgstr "El límite de la caché está en"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Pastas"
+msgstr "Carpetas"
+
+#: crates/zync-tray/ui/screens/offline.slint
+#, python-brace-format
+msgid "{n} pasta"
+msgid_plural "{n} pastas"
+msgstr[0] "{n} carpeta"
+msgstr[1] "{n} carpetas"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Nenhuma pasta offline"
+msgstr "No hay carpetas sin conexión"
+
+#: crates/zync-tray/ui/screens/offline.slint
+msgid "Tudo é baixado sob demanda. Marque pastas para tê-las sempre no disco."
+msgstr "Todo se descarga bajo demanda. Marca carpetas para tenerlas siempre en el disco."
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Quase lá"
+msgstr "Ya casi"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Escolha onde o Drive aparece e como tratar os Google Docs. Dá para mudar depois em Preferências."
+msgstr "Elige dónde aparece Drive y cómo tratar los documentos de Google. Puedes cambiarlo después en Preferencias."
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+#: crates/zync-tray/src/window.rs
+msgid "Conta conectada"
+msgstr "Cuenta conectada"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Conectada"
+msgstr "Conectada"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+#: crates/zync-tray/src/window.rs
+msgid "Pasta de montagem"
+msgstr "Carpeta de montaje"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Escolher…"
+msgstr "Elegir…"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Os arquivos aparecem aqui sem ocupar espaço até serem abertos."
+msgstr "Los archivos aparecen aquí sin ocupar espacio hasta que los abres."
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Google Docs, Sheets e Slides"
+msgstr "Documentos, Hojas de cálculo y Presentaciones de Google"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+#: crates/zync-tray/ui/screens/settings.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "Atalhos"
+msgstr "Accesos directos"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+#: crates/zync-tray/ui/screens/settings.slint
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "Exportar Office"
+msgstr "Exportar a Office"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Sistema"
+msgstr "Sistema"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Iniciar o Zync com a sessão"
+msgstr "Iniciar Zync con la sesión"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Voltar"
+msgstr "Volver"
+
+#: crates/zync-tray/ui/screens/onboarding.slint
+msgid "Concluir"
+msgstr "Terminar"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Valem para todas as contas, salvo onde indicado."
+msgstr "Se aplican a todas las cuentas, salvo donde se indique."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Arquivos abertos ficam no disco até o limite; os mais antigos saem primeiro."
+msgstr "Los archivos abiertos quedan en el disco hasta el límite; los más antiguos salen primero."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Limite do cache (GB)"
+msgstr "Límite de la caché (GB)"
+
+#: crates/zync-tray/ui/screens/settings.slint
+#, python-brace-format
+msgid "{0} usados"
+msgstr "{0} usados"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Use um número inteiro entre 1 e 2000."
+msgstr "Usa un número entero entre 1 y 2000."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Pastas offline e arquivos com alterações pendentes não são apagados."
+msgstr "Las carpetas sin conexión y los archivos con cambios pendientes no se borran."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Sincronização"
+msgstr "Sincronización"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Com que frequência o Zync pergunta ao Drive o que mudou."
+msgstr "Con qué frecuencia Zync le pregunta a Drive qué cambió."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Verificar mudanças a cada"
+msgstr "Buscar cambios cada"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Google Docs"
+msgstr "Google Docs"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Como Docs, Sheets e Slides aparecem na pasta."
+msgstr "Cómo aparecen Docs, Hojas de cálculo y Presentaciones en la carpeta."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Vale ao montar a conta de novo. Pode ser alterado por conta em Contas › ⋯"
+msgstr "Se aplica al volver a montar la cuenta. Se puede cambiar por cuenta en Cuentas › ⋯"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Exclusão"
+msgstr "Eliminación"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "O que acontece no Drive quando você apaga um arquivo na pasta."
+msgstr "Qué pasa en Drive cuando borras un archivo en la carpeta."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Enviar para a lixeira do Drive (recomendado)"
+msgstr "Mover a la papelera de Drive (recomendado)"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Apagar permanentemente"
+msgstr "Borrar definitivamente"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Arquivos apagados no Zync somem do Drive sem passar pela lixeira."
+msgstr "Los archivos borrados en Zync desaparecen de Drive sin pasar por la papelera."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Iniciar com a sessão"
+msgstr "Iniciar con la sesión"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Notificações de conflito e erro"
+msgstr "Notificaciones de conflictos y errores"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Tema"
+msgstr "Tema"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Escuro"
+msgstr "Oscuro"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Claro"
+msgstr "Claro"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Igual ao sistema"
+msgstr "Igual que el sistema"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Sobre"
+msgstr "Acerca de"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "© 2026 Sincro8. Software livre, sem garantia, sob a GPL-3.0 ou posterior."
+msgstr "© 2026 Sincro8. Software libre, sin garantía, bajo la GPL-3.0 o posterior."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Criado por Thiago Braga Marins Araujo."
+msgstr "Creado por Thiago Braga Marins Araujo."
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Ver logs"
+msgstr "Ver registros"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Licenças de terceiros"
+msgstr "Licencias de terceros"
+
+#: crates/zync-tray/ui/screens/settings.slint
+msgid "Reportar problema"
+msgstr "Informar un problema"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Sem conexão. As alterações ficam na fila e sobem quando a rede voltar."
+msgstr "Sin conexión. Los cambios quedan en cola y se suben cuando vuelva la red."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "O acesso expirou. Entre de novo para retomar a sincronização."
+msgstr "El acceso venció. Vuelve a iniciar sesión para reanudar la sincronización."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "O armazenamento do Google Drive está cheio: as alterações esperam na fila."
+msgstr "El almacenamiento de Google Drive está lleno: los cambios esperan en la cola."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "O Drive recusou uma alteração por falta de permissão."
+msgstr "Drive rechazó un cambio por falta de permiso."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "Não foi possível montar a pasta da conta."
+msgstr "No se pudo montar la carpeta de la cuenta."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "O zyncd não está rodando. Inicie com systemctl --user start zync."
+msgstr "zyncd no se está ejecutando. Inícialo con systemctl --user start zync."
+
+#: crates/zync-tray/ui/state.slint
+#: crates/zync-tray/src/window.rs
+msgid "Falha ao falar com o Google Drive. Nova tentativa em breve."
+msgstr "Falló la comunicación con Google Drive. Se reintentará pronto."
+
+#: crates/zync-tray/ui/state.slint
+msgid "Enviado"
+msgstr "Subido"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Baixado"
+msgstr "Descargado"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Movido"
+msgstr "Movido"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Restaurado"
+msgstr "Restaurado"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Lixeira"
+msgstr "Papelera"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Apagado"
+msgstr "Borrado"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Pasta criada"
+msgstr "Carpeta creada"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Conflito"
+msgstr "Conflicto"
+
+#: crates/zync-tray/ui/state.slint
+msgid "Exporta .docx/.xlsx/.pptx somente leitura. Edite no navegador."
+msgstr "Exporta .docx/.xlsx/.pptx de solo lectura. Edita en el navegador."
+
+#: crates/zync-tray/ui/state.slint
+msgid "Atalhos .gdoc abrem no navegador. É o comportamento do cliente oficial."
+msgstr "Los accesos directos .gdoc se abren en el navegador. Así funciona el cliente oficial."
+
+#: crates/zync-tray/src/model.rs
+#, python-brace-format
+msgid "{n} transferência"
+msgid_plural "{n} transferências"
+msgstr[0] "{n} transferencia"
+msgstr[1] "{n} transferencias"
+
+#: crates/zync-tray/src/model.rs
+#, python-brace-format
+msgid "há {n} min"
+msgid_plural "há {n} min"
+msgstr[0] "hace {n} min"
+msgstr[1] "hace {n} min"
+
+#: crates/zync-tray/src/model.rs
+msgid "Todas"
+msgstr "Todas"
+
+#: crates/zync-tray/src/model.rs
+msgid "agora"
+msgstr "ahora"
+
+#: crates/zync-tray/src/tray.rs
+#, python-brace-format
+msgid "{n} erro"
+msgid_plural "{n} erros"
+msgstr[0] "{n} error"
+msgstr[1] "{n} errores"
+
+#: crates/zync-tray/src/tray.rs
+msgid "Pausar sincronização"
+msgstr "Pausar sincronización"
+
+#: crates/zync-tray/src/tray.rs
+msgid "Abrir o Zync"
+msgstr "Abrir Zync"
+
+#: crates/zync-tray/src/tray.rs
+msgid "Sair do Zync"
+msgstr "Salir de Zync"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{n} pasta adicionada ao offline"
+msgid_plural "{n} pastas adicionadas ao offline"
+msgstr[0] "{n} carpeta agregada a sin conexión"
+msgstr[1] "{n} carpetas agregadas a sin conexión"
+
+#: crates/zync-tray/src/window.rs
+msgid "Ver"
+msgstr "Ver"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Conclua o login no navegador para reautenticar {0}"
+msgstr "Termina de iniciar sesión en el navegador para reconectar {0}"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Não foi possível reautenticar {0}"
+msgstr "No se pudo reconectar {0}"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Conflito em {0} — salvamos uma cópia ao lado."
+msgstr "Conflicto en {0}: guardamos una copia al lado."
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "A sua versão está em {0}."
+msgstr "Tu versión está en {0}."
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{0} pausada"
+msgstr "{0} en pausa"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{0} retomada"
+msgstr "{0} reanudada"
+
+#: crates/zync-tray/src/window.rs
+msgid "Sincronização pausada"
+msgstr "Sincronización en pausa"
+
+#: crates/zync-tray/src/window.rs
+msgid "Sincronização retomada"
+msgstr "Sincronización reanudada"
+
+#: crates/zync-tray/src/window.rs
+msgid "Nada para limpar: o cache só tem pastas offline"
+msgstr "Nada que vaciar: la caché solo tiene carpetas sin conexión"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Cache limpo: {0} liberados"
+msgstr "Caché vaciada: {0} liberados"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{0} removida"
+msgstr "{0} quitada"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{0} tem alterações que ainda não chegaram ao Drive. Espere a fila esvaziar e tente de novo."
+msgstr "{0} tiene cambios que todavía no llegaron a Drive. Espera a que se vacíe la cola e inténtalo de nuevo."
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Google Docs em {0}: {1}"
+msgstr "Google Docs en {0}: {1}"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "Drive montado em {0}"
+msgstr "Drive montado en {0}"
+
+#: crates/zync-tray/src/window.rs
+#, python-brace-format
+msgid "{0} saiu do offline"
+msgstr "{0} ya no está sin conexión"
+
+#: crates/zync-tray/src/window.rs
+msgid "Nenhuma alteração esperando nova tentativa"
+msgstr "Ningún cambio esperando un nuevo intento"
+
+#: crates/zync-tray/src/window.rs
+msgid "Tentando enviar de novo"
+msgstr "Intentando subir de nuevo"
+
+#: crates/zync-tray/src/window.rs
+msgid "Não foi possível concluir. Veja os logs em Preferências › Sobre."
+msgstr "No se pudo completar. Mira los registros en Preferencias › Acerca de."
+
+#: crates/zync-tray/src/window.rs
+msgid "Conecte uma conta antes de marcar pastas"
+msgstr "Conecta una cuenta antes de marcar carpetas"
+
+#: crates/zync-tray/src/window.rs
+msgid "Abrimos a página de login no navegador de novo"
+msgstr "Abrimos de nuevo la página de acceso en el navegador"
+
+#: crates/zync-tray/src/window.rs
+msgid "Link de login copiado"
+msgstr "Enlace de acceso copiado"
+
+#: crates/zync-tray/src/window.rs
+msgid "Relatório salvo com versões e logs, sem e-mails. Anexe ao reportar o problema."
+msgstr "Informe guardado con versiones y registros, sin correos. Adjúntalo al informar el problema."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Cliente do Google Drive para Linux"
+msgstr "Cliente de Google Drive para Linux"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Entra com o Google pelo navegador e adiciona a conta"
+msgstr "Accede con Google en el navegador y agrega la cuenta"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Não abre o navegador; só mostra o link de login"
+msgstr "No abre el navegador; solo muestra el enlace de acceso"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Lista uma pasta de My Drive direto pela API (depuração)"
+msgstr "Lista una carpeta de My Drive directamente desde la API (depuración)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "E-mail da conta"
+msgstr "Correo de la cuenta"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Caminho dentro de My Drive (padrão: a raiz)"
+msgstr "Ruta dentro de My Drive (predeterminada: la raíz)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Abrindo o navegador para entrar com o Google…"
+msgstr "Abriendo el navegador para acceder con Google…"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Se o navegador não abrir, acesse este link:"
+msgstr "Si el navegador no se abre, entra a este enlace:"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Não foi possível abrir o navegador. Abra o link acima manualmente."
+msgstr "No se pudo abrir el navegador. Abre el enlace de arriba manualmente."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Aguardando o navegador (até 5 min; Ctrl+C cancela)…"
+msgstr "Esperando al navegador (hasta 5 min; Ctrl+C cancela)…"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Conectado como {name} <{email}>."
+msgstr "Conectado como {name} <{email}>."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Espaço: {used} de {total} usados."
+msgstr "Almacenamiento: {used} de {total} usados."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Espaço usado: {used} (sem limite)."
+msgstr "Almacenamiento usado: {used} (sin límite)."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Credenciais guardadas no cofre do sistema (Secret Service)."
+msgstr "Credenciales guardadas en el llavero del sistema (Secret Service)."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Cofre do sistema indisponível; credenciais guardadas em {path} (permissão 0600)."
+msgstr "Llavero del sistema no disponible; credenciales guardadas en {path} (permiso 0600)."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Conta adicionada a {config}. Ponto de montagem: {mount}"
+msgstr "Cuenta agregada a {config}. Punto de montaje: {mount}"
+
+#: crates/zync-cli/src/messages.rs
+msgid "A conta já estava configurada; credenciais atualizadas."
+msgstr "La cuenta ya estaba configurada; credenciales actualizadas."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Login cancelado."
+msgstr "Acceso cancelado."
+
+#: crates/zync-cli/src/messages.rs
+msgid "(pasta vazia)"
+msgstr "(carpeta vacía)"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Falta o {field} do OAuth. Crie a credencial como em docs/06-google-oauth.md e coloque client_id e client_secret na seção [oauth] de {config}, ou exporte ZYNC_CLIENT_ID e ZYNC_CLIENT_SECRET."
+msgstr "Falta el {field} de OAuth. Crea la credencial como se indica en docs/06-google-oauth.md y pon client_id y client_secret en la sección [oauth] de {config}, o exporta ZYNC_CLIENT_ID y ZYNC_CLIENT_SECRET."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Configuração inválida: {detail}"
+msgstr "Configuración no válida: {detail}"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "O Google recusou o pedido ({detail}). Confira o client_id e o client_secret em {config}."
+msgstr "Google rechazó la solicitud ({detail}). Revisa client_id y client_secret en {config}."
+
+#: crates/zync-cli/src/messages.rs
+msgid "O tempo para entrar acabou (5 min). Rode `zync login` de novo."
+msgstr "Se acabó el tiempo para acceder (5 min). Ejecuta `zync login` de nuevo."
+
+#: crates/zync-cli/src/messages.rs
+msgid "O login foi cancelado no navegador. Nenhuma conta foi conectada."
+msgstr "El acceso se canceló en el navegador. No se conectó ninguna cuenta."
+
+#: crates/zync-cli/src/messages.rs
+msgid "O acesso ao Google Drive não foi autorizado. Rode `zync login` de novo e, na tela do Google, marque \"Ver, editar, criar e excluir todos os seus arquivos do Google Drive\"."
+msgstr "No se autorizó el acceso a Google Drive. Ejecuta `zync login` de nuevo y, en la pantalla de Google, marca \"Ver, editar, crear y borrar todos tus archivos de Google Drive\"."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Sem conexão com o Google. Verifique a rede e tente de novo."
+msgstr "No hay conexión con Google. Revisa la red e inténtalo de nuevo."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "A conta {email} não está conectada. Rode `zync login`."
+msgstr "La cuenta {email} no está conectada. Ejecuta `zync login`."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "A conta {email} precisa entrar de novo. Rode `zync login`."
+msgstr "La cuenta {email} necesita acceder de nuevo. Ejecuta `zync login`."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "E-mail inválido: {email}"
+msgstr "Correo no válido: {email}"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Não encontrado em My Drive: {path}"
+msgstr "No se encontró en My Drive: {path}"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Não é uma pasta: {path}"
+msgstr "No es una carpeta: {path}"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Deixa uma pasta ou arquivo disponível offline"
+msgstr "Deja una carpeta o un archivo disponible sin conexión"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Deixa de manter uma pasta ou arquivo offline"
+msgstr "Deja de mantener una carpeta o un archivo sin conexión"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Gerencia o cache local"
+msgstr "Administra la caché local"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Apaga o cache local da conta (pastas offline ficam)"
+msgstr "Borra la caché local de la cuenta (las carpetas sin conexión se mantienen)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Caminho dentro da pasta da conta (ex.: \"My Drive/Projetos\") ou caminho absoluto dentro dela"
+msgstr "Ruta dentro de la carpeta de la cuenta (p. ej., \"My Drive/Proyectos\") o una ruta absoluta dentro de ella"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} vai ficar disponível offline. O zyncd baixa o conteúdo em segundo plano."
+msgstr "{path} estará disponible sin conexión. zyncd descarga el contenido en segundo plano."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} já estava disponível offline."
+msgstr "{path} ya estaba disponible sin conexión."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} não fica mais offline; o conteúdo pode sair do cache quando faltar espaço."
+msgstr "{path} ya no se mantiene sin conexión; su contenido puede salir de la caché cuando falte espacio."
+
+#: crates/zync-cli/src/messages.rs
+msgid "O zyncd não está rodando; o download começa quando ele subir."
+msgstr "zyncd no se está ejecutando; la descarga empieza cuando se inicie."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Cache limpo: {freed} liberados. Os arquivos offline foram mantidos ({pinned})."
+msgstr "Caché borrada: se liberaron {freed}. Los archivos sin conexión se mantuvieron ({pinned})."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Não encontrado: {path}"
+msgstr "No se encontró: {path}"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} não estava disponível offline."
+msgstr "{path} no estaba disponible sin conexión."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} não está dentro da pasta da conta ({mount})."
+msgstr "{path} no está dentro de la carpeta de la cuenta ({mount})."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Remove a conta deste computador (os arquivos ficam no Google Drive)"
+msgstr "Quita la cuenta de esta computadora (los archivos se quedan en Google Drive)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Lista as contas configuradas"
+msgstr "Muestra las cuentas configuradas"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Mostra o estado de cada conta e as transferências"
+msgstr "Muestra el estado de cada cuenta y las transferencias"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Saída em JSON (para scripts)"
+msgstr "Salida en JSON (para scripts)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Pausa a sincronização da conta"
+msgstr "Pausa la sincronización de la cuenta"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Retoma a sincronização da conta"
+msgstr "Reanuda la sincronización de la cuenta"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Abre no navegador um item do mount (.gdoc, .gsheet… ou qualquer arquivo ou pasta)"
+msgstr "Abre en el navegador un elemento del montaje (.gdoc, .gsheet… o cualquier archivo o carpeta)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Arquivo ou pasta dentro do mount"
+msgstr "Archivo o carpeta dentro del montaje"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Mostra ou altera as preferências"
+msgstr "Muestra o cambia las preferencias"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Mostra as preferências (ou uma delas)"
+msgstr "Muestra las preferencias (o una de ellas)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Altera uma preferência"
+msgstr "Cambia una preferencia"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Nome da preferência (ex.: cache_limit_gib)"
+msgstr "Nombre de la preferencia (p. ej., cache_limit_gib)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "Novo valor"
+msgstr "Nuevo valor"
+
+#: crates/zync-cli/src/messages.rs
+msgid "o armazenamento do Google Drive está cheio"
+msgstr "el almacenamiento de Google Drive está lleno"
+
+#: crates/zync-cli/src/messages.rs
+msgid "o acesso expirou; rode `zync login`"
+msgstr "el acceso caducó; ejecuta `zync login`"
+
+#: crates/zync-cli/src/messages.rs
+msgid "sem permissão para alterar um item no Drive"
+msgstr "sin permiso para cambiar un elemento en Drive"
+
+#: crates/zync-cli/src/messages.rs
+msgid "uma alteração não pôde ser enviada"
+msgstr "no se pudo enviar un cambio"
+
+#: crates/zync-cli/src/messages.rs
+msgid "não foi possível montar a pasta da conta"
+msgstr "no se pudo montar la carpeta de la cuenta"
+
+#: crates/zync-cli/src/messages.rs
+msgid "enviando"
+msgstr "subiendo"
+
+#: crates/zync-cli/src/messages.rs
+msgid "baixando"
+msgstr "descargando"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "  {direction} {path}: {done} de {total} ({speed}/s)"
+msgstr "  {direction} {path}: {done} de {total} ({speed}/s)"
+
+#: crates/zync-cli/src/messages.rs
+msgid "O zyncd não está rodando. Inicie com `systemctl --user start zync`."
+msgstr "zyncd no se está ejecutando. Inícialo con `systemctl --user start zync`."
+
+#: crates/zync-cli/src/messages.rs
+msgid "O zyncd não está rodando: a pasta da conta aparece quando ele subir (`systemctl --user start zync`)."
+msgstr "zyncd no se está ejecutando: la carpeta de la cuenta aparece cuando se inicie (`systemctl --user start zync`)."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Conta {email} conectada. Pasta: {mount}"
+msgstr "Cuenta {email} conectada. Carpeta: {mount}"
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Conta {email} removida deste computador. Os arquivos continuam no Google Drive."
+msgstr "Cuenta {email} quitada de esta computadora. Los archivos siguen en Google Drive."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "A conta {email} ainda tem alterações sem enviar. Espere terminar (veja `zync status`) e tente de novo."
+msgstr "La cuenta {email} todavía tiene cambios sin subir. Espera a que terminen (mira `zync status`) e inténtalo de nuevo."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "A conta {email} não está configurada no Zync."
+msgstr "La cuenta {email} no está configurada en Zync."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Já há um login esperando o navegador. Conclua-o antes de começar outro."
+msgstr "Ya hay un inicio de sesión esperando al navegador. Termínalo antes de empezar otro."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Sincronização de {email} pausada. Os arquivos continuam acessíveis."
+msgstr "Sincronización de {email} en pausa. Los archivos siguen disponibles."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Sincronização de {email} retomada."
+msgstr "Sincronización de {email} reanudada."
+
+#: crates/zync-cli/src/messages.rs
+msgid "Nenhuma conta configurada. Rode `zync login`."
+msgstr "No hay cuentas configuradas. Ejecuta `zync login`."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} não está dentro da pasta de uma conta do Zync."
+msgstr "{path} no está dentro de la carpeta de una cuenta de Zync."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} ainda não está no Google Drive; não há página para abrir."
+msgstr "{path} todavía no está en Google Drive; no hay página para abrir."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{path} não é um atalho válido do Google Docs."
+msgstr "{path} no es un acceso directo válido de Google Docs."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "Preferência desconhecida: {key}. Opções: {keys}."
+msgstr "Preferencia desconocida: {key}. Opciones: {keys}."
+
+#: crates/zync-cli/src/messages.rs
+#, python-brace-format
+msgid "{key} = {value} (salvo)"
+msgstr "{key} = {value} (guardado)"

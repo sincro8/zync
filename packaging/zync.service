@@ -1,0 +1,27 @@
+# Zync daemon (zyncd) for the user session: mounts the Google Drive accounts of
+# ~/.config/zync/config.toml and serves org.zync.Daemon1 for the CLI and the tray.
+#
+#   install -Dm644 packaging/zync.service ~/.config/systemd/user/zync.service
+#   systemctl --user daemon-reload && systemctl --user enable --now zync
+#
+# Logs: journalctl --user -u zync
+
+[Unit]
+Description=Zync (Google Drive)
+# The keyring (KWallet via Secret Service) and the browser for sign-in live in the
+# graphical session.
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.zync.Daemon1
+ExecStart=%h/.local/bin/zyncd
+Restart=on-failure
+RestartSec=5
+# SIGTERM: uploads get up to 20 s to finish, then the mounts are released. An upload cut
+# off resumes on the next start.
+TimeoutStopSec=45
+
+[Install]
+WantedBy=graphical-session.target

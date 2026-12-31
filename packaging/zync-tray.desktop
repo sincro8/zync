@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Zync
+GenericName=Google Drive Client
+GenericName[pt_BR]=Cliente do Google Drive
+GenericName[es]=Cliente de Google Drive
+Comment=Your Google Drive as a folder
+Comment[pt_BR]=Seu Google Drive como uma pasta
+Comment[es]=Tu Google Drive como una carpeta
+Exec=zync-tray
+Icon=zync
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=Google;Drive;sync;cloud;
+Keywords[pt_BR]=Google;Drive;sincronização;nuvem;
+Keywords[es]=Google;Drive;sincronización;nube;
+StartupNotify=false
+StartupWMClass=zync-tray
