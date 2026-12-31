@@ -30,9 +30,12 @@
 > [!WARNING]
 > O Zync está em **alpha**. Ele escreve no seu Drive de verdade: comece com uma conta de teste ou tenha outra cópia dos arquivos importantes.
 
+**O Zync é uma alternativa de código aberto ao Insync** para quem usa o Google Drive no Linux: gratuito, com cache local inteligente e com código que qualquer pessoa pode conferir e melhorar.
+
 ## O que ele faz
 
 - **Arquivos sob demanda:** o Drive inteiro aparece em `~/Google Drive/<sua conta>`, e o conteúdo só baixa quando você abre.
+- **Cache local inteligente:** só as partes lidas são baixadas, e elas ficam no disco para abrir rápido na próxima vez, até sem rede. Você define o limite de espaço, e o Zync libera o que for preciso sozinho.
 - **Edição direta:** salve em qualquer programa, e o arquivo sobe sozinho. Sem rede, a alteração espera na fila.
 - **Pastas offline:** as que você marcar ficam inteiras no disco.
 - **Várias contas**, com Meu Drive, drives compartilhados e itens compartilhados com você (estes, somente leitura).
@@ -168,6 +171,6 @@ Criado por **Thiago Braga Marins Araujo**. Copyright © 2026 Sincro8.
 
 O Zync é software livre: você pode redistribuí-lo e modificá-lo sob os termos da GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior, publicada pela Free Software Foundation (`GPL-3.0-or-later`). Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**. O texto completo está em [`LICENSE`](LICENSE).
 
-A licença cobre o código, não as marcas: os nomes e logotipos Zync e Sincro8 não são licenciados por ela. Se distribuir uma versão modificada, use outro nome e outro logotipo. Google Drive é marca do Google LLC; o Zync não é afiliado ao Google nem endossado por ele.
+A licença cobre o código, não as marcas: os nomes e logotipos Zync e Sincro8 não são licenciados por ela. Se distribuir uma versão modificada, use outro nome e outro logotipo. Google Drive é marca do Google LLC, e Insync é marca do seu titular; o Zync não é afiliado a nenhum dos dois nem endossado por eles.
 
 Os componentes de terceiros e as suas licenças estão em `THIRD-PARTY-LICENSES.txt`, gerado por `scripts/licenses.py` e instalado junto, também acessível em Preferências › Sobre › **Licenças de terceiros**. A interface usa o [Slint](https://slint.dev) sob a GPL-3.0.
