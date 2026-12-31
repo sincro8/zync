@@ -185,4 +185,5 @@ Desenho em ADR 0011.
 - Emblemas no Dolphin (plugin KIO/KOverlayIconPlugin via D-Bus).
 - Edição de Google Docs por export/import.
 - Seleção de pastas visíveis (ignorar pastas no mount).
-- Suporte a outros provedores.
+- **Microsoft OneDrive**, o próximo provedor depois do Google Drive. Exige separar do `zync-core` o que é específico do Google (login, API, documentos online) atrás de uma interface comum; pede um ADR antes de começar.
+- Outros provedores de nuvem, depois do OneDrive.

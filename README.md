@@ -138,6 +138,15 @@ To report a bug, open an [issue](https://github.com/sincro8/zync/issues), in Eng
 - **RPM:** `sudo dnf remove zync`.
 - **From source:** `scripts/uninstall.sh`. With `--purge`, it also deletes the configuration, the cache, the tokens and any changes not uploaded yet.
 
+## Roadmap
+
+Zync works only with Google Drive today. Planned, with no dates yet:
+
+- **Microsoft OneDrive** as the next provider, then other cloud storage services;
+- Google's verification, so you no longer need to create your own OAuth client;
+- faster listing of folders with thousands of items;
+- testing on more distributions and desktops.
+
 ## Development
 
 Zync is written in Rust: `zyncd` mounts the folder (FUSE) and syncs; the window (Slint) and the `zync` command talk to it over D-Bus.
