@@ -1,3 +1,5 @@
+<p align="right"><strong>Português</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <img src="packaging/icons/hicolor/scalable/apps/zync.svg" width="96" alt="">
 </p>
@@ -27,8 +29,6 @@
 
 > [!WARNING]
 > O Zync está em **alpha**. Ele escreve no seu Drive de verdade: comece com uma conta de teste ou tenha outra cópia dos arquivos importantes.
-
-*Zync mounts Google Drive as a folder on Linux: files download on demand, edits upload in the background. The app is available in English, Spanish and Brazilian Portuguese; the documentation is in Portuguese.*
 
 ## O que ele faz
 
