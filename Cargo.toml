@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 authors = ["Thiago Braga Marins Araujo"]
 repository = "https://github.com/sincro8/zync"
 edition = "2024"

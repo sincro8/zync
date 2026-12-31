@@ -3,7 +3,7 @@
 # build needs no network.
 
 Name:           zync
-Version:        0.1.0~alpha.1
+Version:        0.1.0~alpha.2
 Release:        1%{?dist}
 Summary:        Google Drive client for Linux with on-demand files
 License:        GPL-3.0-or-later
@@ -101,5 +101,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/zync-open.desktop
 %{_datadir}/icons/hicolor/scalable/status/zync-*-symbolic.svg
 
 %changelog
+* Wed Dec 30 2026 Sincro8 - 0.1.0~alpha.2-1
+- Remover a conta revoga o acesso no Google; orientações de login
+
 * Wed Dec 30 2026 Sincro8 - 0.1.0~alpha.1-1
 - Primeira versão: mount sob demanda, escrita, pastas offline, daemon D-Bus, bandeja e janela
