@@ -7,9 +7,7 @@ use std::fmt::Display;
 use std::sync::Arc;
 
 use zync_core::Email;
-use zync_core::auth::{
-    AuthError, LOGIN_TIMEOUT, OAuthClient, OAuthEndpoints, PendingAuth, StaticTokenProvider,
-};
+use zync_core::auth::{AuthError, LOGIN_TIMEOUT, OAuthClient, PendingAuth, StaticTokenProvider};
 use zync_core::config::Config;
 use zync_core::dbus::{DaemonError, codes};
 use zync_core::drive::{DriveClient, DriveError};
@@ -70,7 +68,7 @@ impl Daemon {
                 .map_err(|err| DaemonError::MissingOAuthClient(err.to_string()))?;
             (credentials, Lang::resolve(config.defaults.language))
         };
-        let oauth = OAuthClient::new(credentials, OAuthEndpoints::google()).map_err(failed)?;
+        let oauth = OAuthClient::new(credentials, self.options.oauth.clone()).map_err(failed)?;
         let pending = oauth.start(lang).await.map_err(failed)?;
         let url = pending.url().to_string();
         let daemon = Arc::clone(self);
@@ -146,7 +144,7 @@ mod tests {
     use std::sync::Arc;
     use std::time::Duration;
 
-    use zync_core::auth::FileTokenStore;
+    use zync_core::auth::{FileTokenStore, OAuthEndpoints};
     use zync_core::config::Config;
     use zync_core::dbus::DaemonError;
     use zync_core::drive::DriveOptions;
@@ -161,6 +159,7 @@ mod tests {
         let options = DaemonOptions {
             tokens: Arc::new(FileTokenStore::new(paths.tokens_dir())),
             drive: DriveOptions::default(),
+            oauth: OAuthEndpoints::google(),
             upload_delay: Duration::ZERO,
         };
         let daemon = Daemon::new(paths.clone(), Config::default(), options);
@@ -174,6 +173,7 @@ mod tests {
         config.oauth.client_secret = Some("test-secret".into());
         config.save(&paths.config_file()).unwrap();
         let url = daemon.add_account().await.unwrap();
+        assert!(url.starts_with("https://accounts.google.com/"), "{url}");
         assert!(url.contains("client_id=test-client"), "{url}");
         daemon.cancel_add_account().unwrap();
     }

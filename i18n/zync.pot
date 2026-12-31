@@ -102,6 +102,10 @@ msgid "{0} de {1}"
 msgstr ""
 
 #: crates/zync-tray/ui/screens/accounts.slint
+msgid "Expira toda semana?"
+msgstr ""
+
+#: crates/zync-tray/ui/screens/accounts.slint
 #, python-brace-format
 msgid "Docs: {0}"
 msgstr ""
@@ -429,6 +433,11 @@ msgstr ""
 
 #: crates/zync-tray/ui/screens/login.slint
 msgid "Aguardando o navegador…"
+msgstr ""
+
+#: crates/zync-tray/ui/screens/login.slint
+#: crates/zync-cli/src/messages.rs
+msgid "Na tela do Google, marque a caixa do Google Drive (“Ver, editar, criar e excluir…”). Sem ela, o login não é concluído."
 msgstr ""
 
 #: crates/zync-tray/ui/screens/login.slint
@@ -1175,7 +1184,7 @@ msgid "o armazenamento do Google Drive está cheio"
 msgstr ""
 
 #: crates/zync-cli/src/messages.rs
-msgid "o acesso expirou; rode `zync login`"
+msgid "o acesso expirou; rode `zync login` (se expira toda semana, veja o README)"
 msgstr ""
 
 #: crates/zync-cli/src/messages.rs

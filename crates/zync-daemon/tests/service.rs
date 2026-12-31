@@ -14,10 +14,10 @@ use std::time::Duration;
 use futures_util::StreamExt;
 use serde_json::json;
 use url::Url;
-use wiremock::matchers::{method, path, path_regex, query_param};
+use wiremock::matchers::{body_string_contains, method, path, path_regex, query_param};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 use zync_core::Email;
-use zync_core::auth::{FileTokenStore, Secret, TokenStore, Tokens};
+use zync_core::auth::{FileTokenStore, OAuthEndpoints, Secret, TokenStore, Tokens};
 use zync_core::config::{AccountConfig, Config};
 use zync_core::dbus::{AccountInfo, ActivityInfo, Daemon1Proxy, DaemonError, PinInfo};
 use zync_core::drive::DriveOptions;
@@ -84,6 +84,15 @@ fn item(id: &str, name: &str, mime: &str, size: Option<u64>) -> serde_json::Valu
         value["md5Checksum"] = json!(format!("md5-{id}"));
     }
     value
+}
+
+fn mock_oauth(server: &MockServer) -> OAuthEndpoints {
+    let url = |path: &str| Url::parse(&format!("{}{path}", server.uri())).unwrap();
+    OAuthEndpoints {
+        auth_url: url("/auth"),
+        token_url: url("/token"),
+        revoke_url: url("/revoke"),
+    }
 }
 
 async fn mock_drive() -> MockServer {
@@ -203,6 +212,7 @@ async fn the_daemon_over_dbus() {
             metadata_rate: 1000.0,
             ..DriveOptions::default()
         },
+        oauth: mock_oauth(&server),
         upload_delay: Duration::ZERO,
     };
     let daemon = Daemon::new(paths.clone(), config, options);
@@ -217,6 +227,7 @@ async fn the_daemon_over_dbus() {
         DaemonOptions {
             tokens: tokens.clone(),
             drive: DriveOptions::default(),
+            oauth: mock_oauth(&server),
             upload_delay: Duration::ZERO,
         },
     );
@@ -412,7 +423,7 @@ async fn the_daemon_over_dbus() {
 
     // A sign-in starts in the browser and can be cancelled.
     let url = proxy.add_account().await.unwrap();
-    assert!(url.starts_with("https://accounts.google.com/"), "{url}");
+    assert!(url.starts_with(&format!("{}/auth?", server.uri())), "{url}");
     let busy = proxy.add_account().await.unwrap_err();
     assert!(matches!(
         DaemonError::from(busy),
@@ -452,7 +463,14 @@ async fn the_daemon_over_dbus() {
     ));
     let mount_point = moved;
 
-    // Removing the account unmounts it and forgets everything local.
+    // Removing the account unmounts it, forgets everything local and withdraws the access.
+    Mock::given(method("POST"))
+        .and(path("/revoke"))
+        .and(body_string_contains("token=r"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
     proxy.remove_account(EMAIL).await.unwrap();
     assert!(proxy.list_accounts().await.unwrap().is_empty());
     assert!(!zync_core::mounts::is_mount_point(&mount_point).unwrap_or(false));

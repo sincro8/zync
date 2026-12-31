@@ -84,7 +84,18 @@ Zync does not have its own Google-approved registration yet, so each person crea
    client_secret = "GOCSPX-..."
    ```
 
-While your Google project is in "Testing", Google asks you to sign in again every 7 days. For personal use, you can publish the project without verification and accept the "unverified app" warning when signing in. The [full guide](docs/06-google-oauth.md) is in Portuguese.
+### Avoid signing in every week
+
+While the Google app is in "Testing", **every sign-in expires after 7 days**. To avoid that, publish it. For personal use you do not need Google's verification:
+
+1. In the Google Cloud Console, open [Google Auth Platform › Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. The status must change to **In production**.
+2. If the button is disabled, fill in the **Branding** page first. The home page, privacy policy and terms can be links from your own repository or site. Leave the logo empty, since it may require verification.
+3. You can ignore the "needs verification" notices.
+4. In Zync, choose **Accounts › ⋯ › Reconnect**. This is needed even if the account looks connected, because the current sign-in was made in testing mode.
+
+When signing in, Google warns that it has not verified the app. Since the app is yours, click **Advanced** and continue.
+
+The [full guide](docs/06-google-oauth.md) is in Portuguese.
 
 ## Using Zync
 
@@ -130,7 +141,8 @@ zync logout you@gmail.com                       # remove the account from this c
 | Symptom | What to do |
 |---|---|
 | The window shows "zyncd stopped" | `systemctl --user restart zync`. If it persists, check `journalctl --user -u zync` |
-| The account asks to reconnect | Account ⋯ menu › **Reconnect** |
+| The account asks to reconnect | Click **Reconnect**. If it happens every week, see [Avoid signing in every week](#avoid-signing-in-every-week) |
+| "Google Drive access was not granted" when signing in | Sign in again and check the Google Drive box on Google's page |
 | The folder is stuck after a crash | `fusermount3 -u "$HOME/Google Drive/<your account>"`, then `systemctl --user restart zync` |
 | A file does not open without a network | Only files already in the cache or in offline folders open |
 

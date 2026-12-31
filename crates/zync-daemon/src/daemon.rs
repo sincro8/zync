@@ -17,7 +17,7 @@ use tokio::task::{JoinHandle, JoinSet};
 use zync_core::Email;
 use zync_core::account::{Account, AccountOptions, PathError, SyncEvent};
 use zync_core::auth::{
-    AuthError, AuthProvider, OAuthClient, OAuthEndpoints, OAuthProvider, SignedOutProvider,
+    AuthError, AuthProvider, OAuthClient, OAuthEndpoints, OAuthProvider, Secret, SignedOutProvider,
     TokenStore,
 };
 use zync_core::cache::CacheBudget;
@@ -53,6 +53,8 @@ pub struct DaemonOptions {
     /// Where tokens are kept: the keyring (a file store in tests).
     pub tokens: Arc<dyn TokenStore>,
     pub drive: DriveOptions,
+    /// Google's sign-in endpoints (a mock server in tests).
+    pub oauth: OAuthEndpoints,
     pub upload_delay: Duration,
 }
 
@@ -272,7 +274,7 @@ impl Daemon {
         let provider: Arc<dyn AuthProvider> = match saved {
             Some(tokens) => {
                 let credentials = self.config().oauth_credentials()?;
-                let oauth = OAuthClient::new(credentials, OAuthEndpoints::google())?;
+                let oauth = OAuthClient::new(credentials, self.options.oauth.clone())?;
                 Arc::new(OAuthProvider::new(
                     email.clone(),
                     tokens,
@@ -716,6 +718,22 @@ impl Daemon {
 
     /// Unmounts and forgets an account: its database, cache, staging, tokens and entry in
     /// `config.toml`. Refused while it has changes Drive does not have yet.
+    /// Best effort: without a network the account is removed all the same, and the user can
+    /// withdraw the access in the Google account.
+    async fn revoke(&self, refresh_token: &Secret) {
+        let Ok(credentials) = self.config().oauth_credentials() else {
+            return;
+        };
+        let result = match OAuthClient::new(credentials, self.options.oauth.clone()) {
+            Ok(oauth) => oauth.revoke(refresh_token).await,
+            Err(err) => Err(err),
+        };
+        match result {
+            Ok(()) => tracing::info!("access revoked at Google"),
+            Err(err) => tracing::warn!(%err, "could not revoke the access at Google"),
+        }
+    }
+
     pub async fn remove_account(&self, email: &str) -> Result<(), DaemonError> {
         let email = parse_email(email)?;
         let mut accounts = self.accounts.lock().await;
@@ -751,10 +769,17 @@ impl Daemon {
         }
         {
             let (tokens, email) = (Arc::clone(&self.options.tokens), email.clone());
-            tokio::task::spawn_blocking(move || tokens.delete(&email))
-                .await
-                .map_err(failed)?
-                .map_err(failed)?;
+            let signed_in = tokio::task::spawn_blocking(move || {
+                // Unreadable tokens cannot be revoked, but must still go away.
+                let signed_in = tokens.load(&email).ok().flatten();
+                tokens.delete(&email).map(|()| signed_in)
+            })
+            .await
+            .map_err(failed)?
+            .map_err(failed)?;
+            if let Some(signed_in) = signed_in {
+                self.revoke(&signed_in.refresh_token).await;
+            }
         }
         self.commit_config(|config| {
             config.accounts.retain(|account| account.email != email);
@@ -1047,6 +1072,7 @@ mod tests {
         let options = DaemonOptions {
             tokens: Arc::new(FileTokenStore::new(paths.tokens_dir())),
             drive: DriveOptions::default(),
+            oauth: OAuthEndpoints::google(),
             upload_delay: Duration::ZERO,
         };
         Daemon::new(paths, config, options)

@@ -5,7 +5,7 @@ import { Theme } from "../theme.slint";
 import { Icons } from "../icons/icons.slint";
 import { App, AccountItem } from "../state.slint";
 import { Avatar, Badge, BodySm, Icon, Meter, MonoSm, TitleSm } from "../components/basics.slint";
-import { Button, IconButton } from "../components/controls.slint";
+import { Button, IconButton, TextLink } from "../components/controls.slint";
 import { EmptyState, MenuBox, MenuItem, Divider, PageHead, Panel } from "../components/containers.slint";
 
 component AccountCard {
@@ -66,6 +66,10 @@ component AccountCard {
                     color: account.state == "offline" ? Theme.warning-text : Theme.danger-text;
                     wrap: word-wrap;
                     horizontal-stretch: 1;
+                }
+                if account.state == "needs_reauth": TextLink {
+                    text: @tr("Expira toda semana?");
+                    clicked => { App.explain-expiry(); }
                 }
             }
             HorizontalLayout {

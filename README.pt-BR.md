@@ -85,7 +85,18 @@ O Zync ainda não tem um cadastro próprio aprovado pelo Google, então cada pes
    client_secret = "GOCSPX-..."
    ```
 
-O passo a passo completo está em [docs/06-google-oauth.md](docs/06-google-oauth.md). Enquanto o seu projeto estiver em "Testing", o Google pede um novo login a cada 7 dias; o guia explica como evitar isso.
+### Evitar o login toda semana
+
+Enquanto o app no Google estiver em "Teste", **cada login vence em 7 dias**. Para evitar isso, publique o app. Para uso pessoal, não é preciso passar pela verificação do Google:
+
+1. No Google Cloud Console, abra [Google Auth Platform › Público-alvo](https://console.cloud.google.com/auth/audience) e clique em **Publicar app**. O status deve mudar para **Em produção**.
+2. Se o botão estiver apagado, preencha antes a página **Branding**. A página inicial, a política de privacidade e os termos podem ser links do seu próprio repositório ou site. Deixe o logotipo vazio, porque ele pode exigir a verificação.
+3. Pode ignorar os avisos de que o app "precisa ser verificado".
+4. No Zync, use **Contas › ⋯ › Reautenticar**. É preciso mesmo que a conta pareça conectada, porque o login atual foi feito no modo de teste.
+
+Ao entrar, o Google avisa que não verificou o app. Como o app é seu, clique em **Avançado** e continue.
+
+O passo a passo completo está em [docs/06-google-oauth.md](docs/06-google-oauth.md).
 
 ## Como usar
 
@@ -133,7 +144,8 @@ zync logout voce@gmail.com                        # remove a conta deste computa
 | Sintoma | O que fazer |
 |---|---|
 | A janela mostra "zyncd parado" | `systemctl --user restart zync`. Se continuar, veja `journalctl --user -u zync` |
-| A conta pede para reautenticar | Menu ⋯ da conta › **Reautenticar** |
+| A conta pede para reautenticar | Clique em **Reautenticar**. Se acontece toda semana, veja [Evitar o login toda semana](#evitar-o-login-toda-semana) |
+| "Faltou autorizar o Google Drive" ao entrar | Entre de novo e marque a caixa do Google Drive na página do Google |
 | A pasta travou depois de uma queda | `fusermount3 -u "$HOME/Google Drive/<sua conta>"` e depois `systemctl --user restart zync` |
 | Um arquivo não abre sem rede | Só abrem os que já estão no cache ou em pastas offline |
 

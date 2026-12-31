@@ -40,6 +40,7 @@ fn show_link(ctx: &Context, url: &str, no_browser: bool) {
         tracing::debug!(%err, "could not open the browser");
         eprintln!("{}", msg.browser_failed);
     }
+    println!("{}", msg.scope_hint);
     println!("{}", msg.waiting);
 }
 

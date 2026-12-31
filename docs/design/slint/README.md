@@ -14,3 +14,4 @@ Diferenças conhecidas em relação ao protótipo:
 - o switch "Pausar em conexões limitadas" ficou de fora (fora do plano da v1);
 - o login não mostra "Copiar o link de login" antes de começar: o link só existe depois de "Entrar com o Google";
 - parágrafos um pouco mais justos (o Slint não tem altura de linha configurável).
+- o login lembra de marcar a caixa do Google Drive na tela do Google, e a conta com acesso expirado tem o link "Expira toda semana?" (não existiam no protótipo).

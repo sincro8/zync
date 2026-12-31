@@ -103,6 +103,10 @@ msgid "{0} de {1}"
 msgstr "{0} de {1}"
 
 #: crates/zync-tray/ui/screens/accounts.slint
+msgid "Expira toda semana?"
+msgstr "¿Caduca cada semana?"
+
+#: crates/zync-tray/ui/screens/accounts.slint
 #, python-brace-format
 msgid "Docs: {0}"
 msgstr "Docs: {0}"
@@ -431,6 +435,11 @@ msgstr "Inicia sesión con la cuenta de Google que quieres montar como carpeta."
 #: crates/zync-tray/ui/screens/login.slint
 msgid "Aguardando o navegador…"
 msgstr "Esperando al navegador…"
+
+#: crates/zync-tray/ui/screens/login.slint
+#: crates/zync-cli/src/messages.rs
+msgid "Na tela do Google, marque a caixa do Google Drive (“Ver, editar, criar e excluir…”). Sem ela, o login não é concluído."
+msgstr "En la página de Google, marca la casilla de Google Drive (“Ver, editar, crear y eliminar…”). Sin ella, el inicio de sesión no se completa."
 
 #: crates/zync-tray/ui/screens/login.slint
 msgid "Conclua o login na aba que abrimos no seu navegador."
@@ -1176,8 +1185,8 @@ msgid "o armazenamento do Google Drive está cheio"
 msgstr "el almacenamiento de Google Drive está lleno"
 
 #: crates/zync-cli/src/messages.rs
-msgid "o acesso expirou; rode `zync login`"
-msgstr "el acceso caducó; ejecuta `zync login`"
+msgid "o acesso expirou; rode `zync login` (se expira toda semana, veja o README)"
+msgstr "el acceso caducó; ejecuta `zync login` (si caduca cada semana, consulta el README)"
 
 #: crates/zync-cli/src/messages.rs
 msgid "sem permissão para alterar um item no Drive"

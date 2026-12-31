@@ -111,6 +111,18 @@ pub struct Controller {
     visible: Cell<bool>,
 }
 
+/// The README section on publishing the Google app, the cure for weekly sign-ins.
+const fn expiry_help(lang: Lang) -> &'static str {
+    match lang {
+        Lang::PtBr => {
+            "https://github.com/sincro8/zync/blob/main/README.pt-BR.md#evitar-o-login-toda-semana"
+        }
+        Lang::En | Lang::Es => {
+            "https://github.com/sincro8/zync/blob/main/README.md#avoid-signing-in-every-week"
+        }
+    }
+}
+
 impl Controller {
     pub fn install(
         window: AppWindow,
@@ -1219,6 +1231,9 @@ impl Controller {
             c.spawn_logged("could not write the report", async move {
                 desktop::write_report(&paths, &states).await
             });
+        });
+        on!(on_explain_expiry, |c| {
+            desktop::open(expiry_help(c.lang.get()));
         });
         on!(on_manage_storage, |c, email: SharedString| {
             if !c.is_demo() {

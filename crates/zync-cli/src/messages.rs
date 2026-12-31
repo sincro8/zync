@@ -18,6 +18,7 @@ pub struct Messages {
     pub open_link: &'static str,
     pub browser_failed: &'static str,
     pub waiting: &'static str,
+    pub scope_hint: &'static str,
     /// `{name}`, `{email}`
     pub signed_in: &'static str,
     /// `{used}`, `{total}`
@@ -158,6 +159,10 @@ fn build(lang: Lang) -> Messages {
             lang,
             "Não foi possível abrir o navegador. Abra o link acima manualmente.",
         ),
+        scope_hint: tr(
+            lang,
+            "Na tela do Google, marque a caixa do Google Drive (“Ver, editar, criar e excluir…”). Sem ela, o login não é concluído.",
+        ),
         waiting: tr(lang, "Aguardando o navegador (até 5 min; Ctrl+C cancela)…"),
         signed_in: tr(lang, "Conectado como {name} <{email}>."),
         quota: tr(lang, "Espaço: {used} de {total} usados."),
@@ -272,7 +277,10 @@ fn build(lang: Lang) -> Messages {
         state_needs_reauth: tr(lang, "Reautenticar"),
         state_stopped: tr(lang, "zyncd parado"),
         code_quota_exceeded: tr(lang, "o armazenamento do Google Drive está cheio"),
-        code_auth_expired: tr(lang, "o acesso expirou; rode `zync login`"),
+        code_auth_expired: tr(
+            lang,
+            "o acesso expirou; rode `zync login` (se expira toda semana, veja o README)",
+        ),
         code_permission_denied: tr(lang, "sem permissão para alterar um item no Drive"),
         code_upload_failed: tr(lang, "uma alteração não pôde ser enviada"),
         code_mount_failed: tr(lang, "não foi possível montar a pasta da conta"),
@@ -358,6 +366,7 @@ mod tests {
                 m.open_link,
                 m.browser_failed,
                 m.waiting,
+                m.scope_hint,
                 m.signed_in,
                 m.quota,
                 m.quota_unlimited,

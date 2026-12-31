@@ -2,6 +2,15 @@
 
 As mudanças de cada versão do Zync. Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões no [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançada]
+
+### Adicionado
+- O login lembra de marcar a permissão do Google Drive na tela do Google, na janela e na CLI.
+- Conta com acesso expirado: link para as instruções de como evitar o login toda semana.
+
+### Corrigido
+- Remover uma conta agora também revoga o acesso do Zync no Google.
+
 ## [0.1.0-alpha.1] — 2026-12-30
 
 Primeira versão pública, para testes.

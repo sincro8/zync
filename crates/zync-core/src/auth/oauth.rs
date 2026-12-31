@@ -31,11 +31,14 @@ type GoogleClient =
 /// Used when the token response has no `expires_in`.
 const DEFAULT_TOKEN_TTL_SECS: i64 = 3600;
 const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
+/// Revoking is best effort and someone is waiting for the account to go away.
+const REVOKE_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OAuthEndpoints {
     pub auth_url: Url,
     pub token_url: Url,
+    pub revoke_url: Url,
 }
 
 impl OAuthEndpoints {
@@ -45,6 +48,7 @@ impl OAuthEndpoints {
             auth_url: Url::parse("https://accounts.google.com/o/oauth2/v2/auth")
                 .expect("constant URL"),
             token_url: Url::parse("https://oauth2.googleapis.com/token").expect("constant URL"),
+            revoke_url: Url::parse("https://oauth2.googleapis.com/revoke").expect("constant URL"),
         }
     }
 }
@@ -137,6 +141,28 @@ impl OAuthClient {
             .refresh_token()
             .map_or_else(|| refresh_token.expose().to_owned(), |t| t.secret().clone());
         Ok(tokens_from(&response, refresh))
+    }
+
+    /// Withdraws the access the user gave: Google drops every token of this OAuth client for
+    /// the account. One short attempt. A token Google no longer knows counts as revoked.
+    pub async fn revoke(&self, refresh_token: &Secret) -> Result<(), AuthError> {
+        let response = self
+            .http
+            .post(self.endpoints.revoke_url.clone())
+            .timeout(REVOKE_TIMEOUT)
+            .form(&[("token", refresh_token.expose())])
+            .send()
+            .await
+            .map_err(|err| AuthError::Http(err.without_url().to_string()))?;
+        let status = response.status();
+        if status.is_success() {
+            return Ok(());
+        }
+        let body = response.text().await.unwrap_or_default();
+        if status == reqwest::StatusCode::BAD_REQUEST && body.contains("invalid_token") {
+            return Ok(());
+        }
+        Err(AuthError::Http(format!("HTTP {}", status.as_u16())))
     }
 
     async fn exchange_code(

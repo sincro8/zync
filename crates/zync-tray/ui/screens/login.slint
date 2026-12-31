@@ -256,6 +256,11 @@ export component LoginScreen {
                         text: waiting ? @tr("Aguardando o navegador…") : @tr("Entrar com o Google");
                         clicked => { App.sign-in(); }
                     }
+                    if App.login-state != "error": BodySm {
+                        text: @tr("Na tela do Google, marque a caixa do Google Drive (“Ver, editar, criar e excluir…”). Sem ela, o login não é concluído.");
+                        color: Theme.text-secondary;
+                        wrap: word-wrap;
+                    }
                     if waiting: Callout {
                         tone: "info";
                         BodySm {

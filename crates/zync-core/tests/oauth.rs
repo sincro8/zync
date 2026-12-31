@@ -28,6 +28,7 @@ fn oauth(server: &MockServer) -> OAuthClient {
     let endpoints = OAuthEndpoints {
         auth_url: Url::parse("https://accounts.example.test/o/oauth2/v2/auth").unwrap(),
         token_url: Url::parse(&format!("{}/token", server.uri())).unwrap(),
+        revoke_url: Url::parse(&format!("{}/revoke", server.uri())).unwrap(),
     };
     OAuthClient::new(credentials, endpoints)
         .unwrap()
@@ -361,4 +362,25 @@ async fn other_token_errors_are_rejections() {
         "{err:?}"
     );
     assert!(!provider.needs_reauth());
+}
+
+#[tokio::test]
+async fn revoking_sends_the_token_and_accepts_one_google_no_longer_knows() {
+    for (status, body, revoked) in [
+        (200, json!({}), true),
+        (400, json!({"error": "invalid_token"}), true),
+        (400, json!({"error": "invalid_request"}), false),
+        (503, json!({}), false),
+    ] {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/revoke"))
+            .and(body_string_contains("token=refresh-1"))
+            .respond_with(ResponseTemplate::new(status).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let result = oauth(&server).revoke(&Secret::new("refresh-1")).await;
+        assert_eq!(result.is_ok(), revoked, "{status}: {result:?}");
+    }
 }

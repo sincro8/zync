@@ -16,7 +16,10 @@
    Crie o arquivo com o seu usuário (sem `sudo`, senão ele fica do root e legível por todos) e copie só as três linhas, sem as cercas ```` ``` ```` do Markdown. O `zync login` regrava o arquivo com permissão 0600.
 
 Notas:
-- Enquanto o app estiver em **Testing**, o Google mostra a tela "O Google não verificou este app" para usuários de teste; basta "Continuar". Refresh tokens de apps em Testing **expiram em 7 dias**: para uso diário é preciso publicar o app (Status "Em produção"), o que para escopo `drive` (restrito) pede verificação do Google. Para uso pessoal, uma alternativa é publicar sem verificação e aceitar o aviso de "app não verificado" (continua funcionando, tokens não expiram em 7 dias).
+- Enquanto o app estiver em **Testing** (Testando), só os usuários de teste entram e os refresh tokens **expiram em 7 dias**. Para uso diário, publique o app em **Google Auth Platform › Público-alvo › Publicar app** (https://console.cloud.google.com/auth/audience), até o status virar **Em produção**:
+  - se o botão estiver apagado, complete a página **Branding**: nome, e-mail de suporte, página inicial, política de privacidade, domínio autorizado (sem `https://`) e contato do desenvolvedor. Cuidado com espaços colados antes dos links ("não pode conter espaços em branco"). Deixe o logotipo vazio, que pode exigir verificação;
+  - para uso pessoal, não é preciso enviar para verificação: ignore a Central de verificação e a faixa "Seu aplicativo precisa ser verificado". O aviso "O Google não verificou este app" continua no login (**Avançado › Acessar**), com limite de 100 usuários na vida do projeto;
+  - depois de publicar, reautentique cada conta: o login feito em Testing continua com o prazo de 7 dias.
 - Em apps Desktop, o `client_secret` não é segredo de verdade (a RFC 8252 assume que apps instalados não guardam segredos), mas o endpoint de token do Google exige enviá-lo. Trate-o como configuração, não como senha.
 
 ## 2. Fluxo no Zync (estilo Insync)
@@ -65,7 +68,7 @@ Crate: `oauth2 = "5"` com `reqwest` como cliente HTTP (`oauth2::reqwest`), `Pkce
 - Preferência: **Secret Service** via `keyring = "4"` (backend padrão `zbus-secret-service`). No KDE Plasma 6, o KWallet expõe `org.freedesktop.secrets`. Entrada: service `zync`, user `<email>`, segredo = JSON `{refresh_token, access_token, expires_at}`.
 - Fallback: `~/.config/zync/tokens/<email>.json` com permissão `0600`, usado quando o Secret Service não responde (sessão sem cofre, SSH). O daemon registra `warn` e a UI mostra um aviso em Contas.
 - Refresh: `AuthProvider::token()` renova quando faltam < 60 s para expirar, com `Mutex` para evitar renovações simultâneas. Em `invalid_grant` (token revogado, expirado após 7 dias em Testing, senha alterada), a conta entra em `needs_reauth` e a UI mostra "Reautenticar".
-- Logout/remover conta: apaga a entrada do cofre. O acesso **não** é revogado no Google (ainda não implementado): o usuário faz isso em https://myaccount.google.com/connections.
+- Logout/remover conta: apaga a entrada do cofre e depois pede a revogação em `https://oauth2.googleapis.com/revoke` (`POST`, `token=<refresh_token>`), uma tentativa de até 5 s, no melhor esforço: sem rede, a conta sai do mesmo jeito e o log avisa. A revogação vale para o cliente OAuth e a conta, então outros computadores com o mesmo par precisam entrar de novo.
 
 ## 4. Testes
 

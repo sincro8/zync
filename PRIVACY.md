@@ -33,8 +33,8 @@ Zync's use and transfer to any other app of information received from Google API
 
 ## Deleting your data
 
-- **Remove an account** in Zync (Accounts › ⋯, or `zync logout`): deletes its tokens, cache and database from the computer. Your files stay in Google Drive.
-- **Revoke access at Google:** removing the account from Zync does not do this. Go to [your Google Account connections](https://myaccount.google.com/connections) and remove Zync.
+- **Remove an account** in Zync (Accounts › ⋯, or `zync logout`): deletes its tokens, cache and database from the computer and asks Google to revoke the access. Your files stay in Google Drive. Other computers using the same OAuth client and account will need to sign in again.
+- **Check at Google:** if there was no connection when you removed the account, or you use version 0.1.0-alpha.1, which does not revoke the access, remove Zync in [your Google Account connections](https://myaccount.google.com/connections).
 - **Uninstalling** the package keeps the data of accounts you did not remove. Remove the accounts first.
 
 ## Changes and contact
@@ -78,8 +78,8 @@ O uso e a transferência, pelo Zync, de informações recebidas das APIs do Goog
 
 ## Como apagar os seus dados
 
-- **Remover a conta** no Zync (Contas › ⋯, ou `zync logout`): apaga do computador os tokens, o cache e o banco dela. Os arquivos continuam no Google Drive.
-- **Revogar o acesso no Google:** remover a conta do Zync não faz isso. Abra as [conexões da sua Conta do Google](https://myaccount.google.com/connections) e remova o Zync.
+- **Remover a conta** no Zync (Contas › ⋯, ou `zync logout`): apaga do computador os tokens, o cache e o banco dela e pede ao Google para revogar o acesso. Os arquivos continuam no Google Drive. Outros computadores com o mesmo cliente OAuth e a mesma conta precisarão entrar de novo.
+- **Conferir no Google:** se não havia conexão quando você removeu a conta, ou se usa a versão 0.1.0-alpha.1, que não revoga o acesso, remova o Zync nas [conexões da sua Conta do Google](https://myaccount.google.com/connections).
 - **Desinstalar** o pacote mantém os dados das contas que você não removeu. Remova as contas antes.
 
 ## Mudanças e contato

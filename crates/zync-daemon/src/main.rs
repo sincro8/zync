@@ -9,7 +9,7 @@ use std::sync::Arc;
 use anyhow::Context;
 use tokio::signal::unix::{SignalKind, signal};
 use zync_core::account::UPLOAD_DELAY;
-use zync_core::auth::SystemTokenStore;
+use zync_core::auth::{OAuthEndpoints, SystemTokenStore};
 use zync_core::config::Config;
 use zync_core::drive::DriveOptions;
 use zync_core::paths::Paths;
@@ -34,6 +34,7 @@ async fn run() -> anyhow::Result<()> {
     let options = DaemonOptions {
         tokens: Arc::new(SystemTokenStore::system(&paths)),
         drive: DriveOptions::default(),
+        oauth: OAuthEndpoints::google(),
         upload_delay: UPLOAD_DELAY,
     };
     let daemon = Daemon::new(paths, config, options);
